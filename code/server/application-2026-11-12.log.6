@@ -1,0 +1,95 @@
+2026-11-12 19:02:46 - ERROR - [Neo4j] - Failed to execute cypher query {
+  "e": {
+    "gqlStatus": "50N42",
+    "gqlStatusDescription": "error: general processing exception - unexpected error. Unexpected error has occurred. See debug log for details.",
+    "diagnosticRecord": {
+      "OPERATION": "",
+      "OPERATION_CODE": "0",
+      "CURRENT_SCHEMA": "/"
+    },
+    "classification": "UNKNOWN",
+    "name": "Neo4jError",
+    "code": "Neo.ClientError.Statement.EntityNotFound",
+    "retriable": false,
+    "retryable": false
+  },
+  "query": " CREATE (n:`Account`) \n              SET n = $data \n              WITH n CALL (n) {\n                      MATCH  (source_0:`User` { `id`: $data.`userId` })\n                      MERGE (source_0)<-[:HAS_USER]-(n)\n                }\n              RETURN n {\n          .*\n        } AS result",
+  "params": {
+    "data": {
+      "accountId": "moSKU1aGQcPpDKWKIhU7NhnUCvraRLHU",
+      "providerId": "test",
+      "userId": "pGY8jzTSdixQJNmwOYEZL8XgTeQrZhlM",
+      "accessToken": "jSlQNXstfO8Q2dBe528L7kjv3GMLdRMR",
+      "refreshToken": "NsZUkeTJuvCAfhvSORCod16CilPJfVPc",
+      "idToken": "yTwAaXi4VunUev6h6S6nAtddVewTXdMk",
+      "accessTokenExpiresAt": "2026-11-12T18:02:46.186Z",
+      "refreshTokenExpiresAt": "2026-11-12T18:02:46.186Z",
+      "scope": "test",
+      "createdAt": "2026-04-10T16:47:42.770Z",
+      "updatedAt": "2026-11-12T18:02:46.186Z",
+      "id": "KIxtymCFwDQm6Bo74Paabp64si4pY1yY"
+    }
+  }
+}
+2026-11-12 20:05:12 - ERROR - [Neo4j] - Failed to execute cypher query {
+  "e": {
+    "gqlStatus": "50N42",
+    "gqlStatusDescription": "error: general processing exception - unexpected error. Unexpected error has occurred. See debug log for details.",
+    "diagnosticRecord": {
+      "OPERATION": "",
+      "OPERATION_CODE": "0",
+      "CURRENT_SCHEMA": "/"
+    },
+    "classification": "UNKNOWN",
+    "name": "Neo4jError",
+    "code": "Neo.ClientError.Statement.EntityNotFound",
+    "retriable": false,
+    "retryable": false
+  },
+  "query": " CREATE (n:`Account`) \n              SET n = $data \n              WITH n CALL (n) {\n                      MATCH  (source_0:`User` { `id`: $data.`userId` })\n                      MERGE (source_0)<-[:HAS_USER]-(n)\n                }\n              RETURN n {\n          .*\n        } AS result",
+  "params": {
+    "data": {
+      "accountId": "lJXA50wQfJ6s6e96r7J3IIXiuek9marO",
+      "providerId": "test",
+      "userId": "yCoMt9ls5Vj2zXdGMvFumvF4q0KkiPki",
+      "accessToken": "nPRXdstlHpMprrW0zL5w3t5Pou5lUqHt",
+      "refreshToken": "2QZWXsOoWYBgDLCdcS7Fgejtthjz7JSI",
+      "idToken": "vIE8ooZlrjzmeH1EiOdrLEJEfy2sHuly",
+      "accessTokenExpiresAt": "2026-11-12T19:05:12.896Z",
+      "refreshTokenExpiresAt": "2026-11-12T19:05:12.896Z",
+      "scope": "test",
+      "createdAt": "2026-07-13T08:59:58.062Z",
+      "updatedAt": "2026-11-12T19:05:12.896Z",
+      "id": "hzy1iADXujS3jUWqs6P8Z4vFb80hvYZq"
+    }
+  }
+}
+2026-11-12 20:03:19 - ERROR - [Neo4j] - Failed to execute cypher query {
+  "e": {
+    "gqlStatus": "50N42",
+    "gqlStatusDescription": "error: general processing exception - unexpected error. Unexpected error has occurred. See debug log for details.",
+    "diagnosticRecord": {
+      "OPERATION": "",
+      "OPERATION_CODE": "0",
+      "CURRENT_SCHEMA": "/"
+    },
+    "classification": "UNKNOWN",
+    "name": "Neo4jError",
+    "code": "Neo.ClientError.Statement.EntityNotFound",
+    "retriable": false,
+    "retryable": false
+  },
+  "query": " CREATE (n:`Session`) \n              SET n = $data \n              WITH n CALL (n) {\n                      MATCH  (source_0:`User` { `id`: $data.`userId` })\n                      MERGE (source_0)<-[:HAS_USER]-(n)\n                }\n              RETURN n {\n          .*\n        } AS result",
+  "params": {
+    "data": {
+      "expiresAt": "2026-11-12T20:03:19.069Z",
+      "token": "iLaMIrj575hJpB3thWkIzO3mHcq8sEz6",
+      "createdAt": "2026-06-07T08:58:11.926Z",
+      "updatedAt": "2026-11-12T20:03:19.069Z",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Some User Agent",
+      "userId": "2c14cf42-385f-4f81-84d7-7367421ea4d2",
+      "id": "1de1e349-9444-4d80-8d43-6200045d86e2"
+    }
+  }
+}

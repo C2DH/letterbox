@@ -29,7 +29,8 @@ export class Auth {
     this.log.info('Auth intialization');
     this.betterAuth = betterAuth<BetterAuthOptions>({
       secret: config.server.secret,
-      baseURL: `${config.server.baseUrl}/api/auth`,
+      baseURL: config.server.baseUrl,
+      basePath: 'api/auth',
       advanced: {
         disableCSRFCheck: process.env.MODE === 'dev',
         useSecureCookies: config.server.ssl,
@@ -46,20 +47,13 @@ export class Auth {
       },
       emailVerification: {
         sendOnSignUp: true,
+        autoSignInAfterVerification: true,
         sendVerificationEmail: async ({ user, url, token }) => {
           this.log.debug('Sending email verification', { user, url, token });
           await this.mailer.userConfirmation(user, url);
         },
       },
     });
-  }
-
-  /**
-   * Get the express handler of better-auth
-   */
-  getExpressHandler() {
-    this.log.info('Getting express handler');
-    return toNodeHandler(this.betterAuth);
   }
 
   /**
@@ -84,20 +78,12 @@ export class Auth {
     if (!user) throw Boom.unauthorized();
     return user;
   }
+
   /**
-   * Get auth cookie to transfer authorization
+   * Get the express handler of better-auth
    */
-  getUserCookie(request: Request): string | undefined {
-    const headers = new Headers(request.headers as unknown as Headers);
-    const cookies = headers.get('cookie');
-
-    const cookieName = config.server.ssl ? '__Secure-better-auth.session_token' : 'better-auth.session_token';
-
-    let authCookie: string | undefined = undefined;
-    cookies?.split('; ').forEach((cookie) => {
-      const [name] = cookie.split('=');
-      if (name === cookieName) authCookie = cookie;
-    });
-    return authCookie;
+  getExpressHandler() {
+    this.log.info('Getting express handler');
+    return toNodeHandler(this.betterAuth);
   }
 }

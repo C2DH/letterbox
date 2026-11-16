@@ -16,6 +16,14 @@ input NodeIdentification {
   id: ID!
 }
 
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  emailVerified: Boolean!
+  image: String
+}
+
 #
 # Item Address
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -932,7 +940,7 @@ type Query {
   search(
     itemType: DataItemType!
     filters: SearchFilters!
-    sortBy: [SortBy]
+    sortBy: [SortBy!]
     limit: Int
     from: Int
     scrollTimeout: String
@@ -948,7 +956,7 @@ type Query {
     field: AggregationFields!
     query: String
     includes: String
-    filters: SearchFilters
+    filters: SearchFilters!
     size: Int
   ): AggregateResults!
 
@@ -971,6 +979,14 @@ type Query {
     @cypher(statement: "UNWIND $ids as id MATCH (n:Country { id: id }) RETURN n AS result", columnName: "result")
   _getAddressItems: [Address!]!
     @cypher(statement: "UNWIND $ids as id MATCH (n:Address { id: id }) RETURN n AS result", columnName: "result")
+
+  #
+  # Auth queries
+  # ~~~~~~~~~~~~~~~~~~~~~~
+  """
+  Returns the connected user
+  """
+  whoami: User
 }
 
 type Mutation {
@@ -1027,7 +1043,8 @@ type Mutation {
   """
   set Tags
   """
-  setNodeTags(type: DataItemType!, id: ID!, tags: [String]!): NodeItem!
+  setNodeTags(type: DataItemType!, id: ID!, tags: [String!]!): NodeItem!
+
   """
   set Verified
   """

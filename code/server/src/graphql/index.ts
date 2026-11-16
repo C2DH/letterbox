@@ -50,7 +50,7 @@ export async function initGraphql(app: Express, httpServer: Server): Promise<voi
 
   // Add the server to express
   app.use(
-    '/graphql',
+    '/api/graphql',
     cors<cors.CorsRequest>(),
     json(),
     expressMiddleware(server, {

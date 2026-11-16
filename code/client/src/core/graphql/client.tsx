@@ -8,7 +8,7 @@ import { type FC, type PropsWithChildren, useMemo } from 'react';
 function getApolloCLient() {
   const client = new ApolloClient({
     cache: new InMemoryCache(),
-    link: new HttpLink({ uri: '/graphql' }),
+    link: new HttpLink({ uri: '/api/graphql' }),
   });
   return client;
 }

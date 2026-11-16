@@ -4,8 +4,9 @@ import { delegateToSchema } from '@graphql-tools/delegate';
 import { ExtractField } from '@graphql-tools/wrap';
 import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
+import { Request, Response } from 'express';
 import { GraphQLResolveInfo, OperationTypeNode } from 'graphql';
-import { capitalize, head } from 'lodash';
+import { capitalize, head, isNil } from 'lodash';
 import { readFileSync } from 'node:fs';
 
 import { Services } from '../services';
@@ -15,6 +16,7 @@ import { DatasetIndexation } from '../services/dataset/indexation';
 import { Elastic } from '../services/elastic';
 import { EsIndices, type ItemType, Neo4jLabels } from '../types';
 import { KeywordsFilter, type NodeItem, Resolvers, SearchFilters } from './generated/types';
+import { Auth } from '~/services/auth';
 
 export const typeDefs = readFileSync(path.resolve(__dirname, './schema.graphql'), 'utf8');
 
@@ -22,6 +24,7 @@ const datasetImport = Services.get(DatasetImport);
 const datasetIndexation = Services.get(DatasetIndexation);
 const datasetEdition = Services.get(DatasetEdition);
 const elasticSearch = Services.get(Elastic);
+const auth = Services.get(Auth);
 
 /**
  * Delegate part of the graphql query to dynamically return NodeItems
@@ -86,7 +89,7 @@ async function getGraphQlItem<T>(
 /**
  * GraphQL schema resolvers
  */
-export const resolvers: Resolvers<unknown> = {
+export const resolvers: Resolvers<{ req: Request; res: Response }> = {
   NodeItem: {
     __resolveType(obj, _contextValue, _info) {
       // on union, neo4j add a `__resolveType` field
@@ -97,18 +100,18 @@ export const resolvers: Resolvers<unknown> = {
   Query: {
     // SEARCH
     search: async (_root, { itemType, filters, sortBy, limit, from, scrollTimeout, includes }, _context, _info) => {
-      const sort = sortBy ? elasticSearch.formatSort(sortBy) : undefined;
+      const sort = !isNil(sortBy) ? elasticSearch.formatSort(sortBy) : undefined;
       const transformedFilters = await datasetIndexation.formatFilters(filters);
       const { total, results, scrollId } = await elasticSearch.search(
         EsIndices[itemType as ItemType],
         includes || '',
         transformedFilters as Record<string, Filter>,
         {
-          from,
+          from: from || 0,
           size: limit || 10,
           sort,
           sources: [],
-          scrollTimeout,
+          scrollTimeout: scrollTimeout || '30s',
           mapFn: (hit: estypes.SearchHit) => ({ id: hit._id }),
         },
       );
@@ -132,7 +135,7 @@ export const resolvers: Resolvers<unknown> = {
     // SCROLL for paginating over more than 10k items
     scroll: async (_root, { itemType, scrollId, scrollTimeout }, _context, _info) => {
       const { total, results } = await elasticSearch.scroll(scrollId, {
-        scrollTimeout,
+        scrollTimeout: scrollTimeout || '30s',
         mapFn: (hit: estypes.SearchHit) => ({ id: hit._id }),
       });
 
@@ -158,9 +161,9 @@ export const resolvers: Resolvers<unknown> = {
       const results = await elasticSearch.fieldAggregation({
         index: EsIndices[itemType],
         field,
-        size,
-        query,
-        includes,
+        size: size || 10,
+        query: query || '',
+        includes: includes || '',
         includesValues: fieldFilter?.values,
         filters: formattedFilters,
       });
@@ -171,6 +174,13 @@ export const resolvers: Resolvers<unknown> = {
     // Pending modifications
     countItemsWithPendingModifications: async () => {
       return await datasetEdition.countItemsWithPendingModifications();
+    },
+
+    /**
+     * Returns the current user or null
+     */
+    whoami: async (_root, _params, context, _info) => {
+      return auth.getUser(context.req);
     },
   },
   Mutation: {
@@ -268,6 +278,7 @@ export const resolvers: Resolvers<unknown> = {
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
       return data;
     },
+
     setNodeVerified: async (_root, { type, id, verified }, context, info) => {
       await datasetEdition.updateNodeTagsVerified(type, id, { verified });
       const data = await getGraphQlItem(type, id, context, info);

@@ -13,8 +13,11 @@ import { Error } from '../components/error';
 import { DEFAULT_EDITION_DATA, EditionContext, EditionItem } from '../core/edition';
 import { ApolloProvider } from '../core/graphql';
 import { EDITION_STATE_KEY, deserializeEditionState } from '../utils/edition';
+import { AuthResetPassword } from './AuthForgotPassword';
+import { AuthSignIn } from './AuthSignIn';
 import { Explore } from './Explore';
 import { ItemView } from './ItemView';
+import { Layout } from './Layout';
 
 export const Root: FC = () => {
   const [editionState, setEditionState] = useStorage('localStorage', EDITION_STATE_KEY, {
@@ -70,16 +73,18 @@ export const Root: FC = () => {
     <ErrorBoundary FallbackComponent={Error}>
       <ApolloProvider>
         <NotificationProvider icons={nofiticationIcons}>
-          <EditionContext.Provider
-            value={{ ...editionState, toggle: toggleEdition, addToCart, removeFromCart }}
-          >
+          <EditionContext.Provider value={{ ...editionState, toggle: toggleEdition, addToCart, removeFromCart }}>
             <BrowserRouter>
               <ModalProvider>
-                <Routes>
-                  <Route path="/explore/:type" element={<Explore />} />
-                  <Route path="/:type/:id" element={<ItemView />} />
-                  <Route path="/" element={<Navigate to="/explore/company" replace />} />
-                </Routes>
+                <Layout>
+                  <Routes>
+                    <Route path="/auth/sign-in" element={<AuthSignIn />} />
+                    <Route path="/auth/reset-password" element={<AuthResetPassword />} />
+                    <Route path="/explore/:type" element={<Explore />} />
+                    <Route path="/:type/:id" element={<ItemView />} />
+                    <Route path="/" element={<Navigate to="/explore/company" replace />} />
+                  </Routes>
+                </Layout>
               </ModalProvider>
               <ScrollToAnchor />
             </BrowserRouter>

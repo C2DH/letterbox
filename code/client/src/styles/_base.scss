@@ -2,6 +2,26 @@
   width: 100vw;
   height: 100vh;
   overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+$header-height: 3em;
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: $header-height;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+#main {
+  width: 100vw;
+  height: 100vh;
+  padding-top: $header-height;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -9,6 +29,19 @@
   position: absolute;
   top: 0;
   left: 0;
+}
+
+.tooltip {
+  @extend .rounded-3;
+  @extend .p-2;
+  background-color: var(--bs-tooltip-bg);
+  color: var(--bs-tooltip-color);
+  opacity: var(--bs-tooltip-opacity);
+
+  .text-muted {
+    color: var(--bs-tooltip-color) !important;
+    opacity: 0.6;
+  }
 }
 
 .notifications {
@@ -60,6 +93,9 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+}
+.btn-link {
+  text-decoration: underline;
 }
 
 .w-fit-content {

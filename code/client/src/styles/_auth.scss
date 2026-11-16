@@ -1,0 +1,42 @@
+.avatar {
+  height: 2em;
+  width: 2em;
+  object-fit: cover;
+}
+
+.user-menu {
+  max-width: 20vw;
+
+  & > ul {
+    list-style: none;
+    text-align: left;
+    margin: 0;
+    padding: 0;
+
+    li {
+      font-size: 1rem;
+
+      hr.divider {
+        border-top: 1px solid #fff;
+        margin: 0.5em 0;
+      }
+
+      button,
+      a {
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        font-size: 1rem;
+        width: 100%;
+        text-align: left;
+        text-decoration: none;
+        padding: 0 0.5em;
+
+        &:hover {
+          color: #000;
+          background-color: #ccc;
+        }
+      }
+    }
+  }
+}

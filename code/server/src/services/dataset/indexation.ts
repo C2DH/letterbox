@@ -1,25 +1,20 @@
 import { estypes } from '@elastic/elasticsearch';
 import { AggregationResult } from '@ouestware/node-elasticsearch';
 import { getLogger } from '@ouestware/node-logger';
-import { fromPairs, toPairs } from 'lodash';
+import { fromPairs, isNil, toPairs } from 'lodash';
 import fingerprint from 'talisman/keyers/fingerprint';
 import { batcher } from 'ts-stream';
 import { inject, singleton } from 'tsyringe';
 
 import config from '../../config';
-import {
-  AggregateResults,
-  AggregationFields,
-  NodeItem,
-  SearchFilters,
-} from '../../graphql/generated/types';
+import { AggregateResults, AggregationFields, NodeItem, SearchFilters } from '../../graphql/generated/types';
 import {
   EsIndices,
   ImportReport,
   ItemType,
-  itemTypes,
   Neo4jLabels,
   Neo4jLabelsPendingModificationsLabels,
+  itemTypes,
 } from '../../types';
 import { Elastic } from '../elastic';
 import { Neo4j } from '../neo4j';
@@ -41,9 +36,7 @@ export class DatasetIndexation {
 
   async createIndices(resetIndices = true): Promise<void> {
     await Promise.all(
-      itemTypes.map((item) =>
-        this.es.createIndex(EsIndices[item], this.getIndexConfig(item), resetIndices),
-      ),
+      itemTypes.map((item) => this.es.createIndex(EsIndices[item], this.getIndexConfig(item), resetIndices)),
     );
   }
   /**
@@ -85,10 +78,7 @@ export class DatasetIndexation {
       const result: ImportReport = { count: 0, errors: [] };
 
       this.neo4j
-        .streamReadQuery<{ id: string }>(
-          this.getIndexMessagesQuery(ids, withPendingModifications),
-          { ids },
-        )
+        .streamReadQuery<{ id: string }>(this.getIndexMessagesQuery(ids, withPendingModifications), { ids })
         .transform(batcher(batchSize || config.elastic.importBatchSize))
         .forEach(
           async (batch) => {
@@ -132,10 +122,7 @@ export class DatasetIndexation {
     const result: ImportReport = { count: 0, errors: [] };
 
     await this.neo4j
-      .streamReadQuery<{ id: string; name: string }>(
-        this.getIndexPeopleQuery(ids, withPendingModifications),
-        { ids },
-      )
+      .streamReadQuery<{ id: string; name: string }>(this.getIndexPeopleQuery(ids, withPendingModifications), { ids })
       .map((doc) => {
         return { ...doc, fingerprint: fingerprint(doc.name) };
       })
@@ -167,10 +154,9 @@ export class DatasetIndexation {
     const result: ImportReport = { count: 0, errors: [] };
 
     await this.neo4j
-      .streamReadQuery<{ id: string; name: string }>(
-        this.getIndexCompaniesQuery(ids, withPendingModifications),
-        { ids },
-      )
+      .streamReadQuery<{ id: string; name: string }>(this.getIndexCompaniesQuery(ids, withPendingModifications), {
+        ids,
+      })
       .map((doc) => {
         return { ...doc, fingerprint: fingerprint(doc.name) };
       })
@@ -202,10 +188,9 @@ export class DatasetIndexation {
     const result: ImportReport = { count: 0, errors: [] };
 
     await this.neo4j
-      .streamReadQuery<{ id: string; name: string }>(
-        this.getIndexAddressesQuery(ids, withPendingModifications),
-        { ids },
-      )
+      .streamReadQuery<{ id: string; name: string }>(this.getIndexAddressesQuery(ids, withPendingModifications), {
+        ids,
+      })
       .map((doc) => {
         return { ...doc, fingerprint: fingerprint(doc.name) };
       })
@@ -574,7 +559,7 @@ export class DatasetIndexation {
       await Promise.all(
         toPairs(filters).map(async ([field, filter]) => {
           let transformedFilter = filter;
-          if (filter !== undefined && filter.type === 'keywords' && 'values' in filter) {
+          if (!isNil(filter) && filter.type === 'keywords' && 'values' in filter) {
             const idsToTransform = filter.values;
             let itemType: ItemType | undefined = undefined;
             switch (field) {
@@ -668,18 +653,10 @@ export class DatasetIndexation {
                 },
               }
             : {}),
-          ...(item !== 'person'
-            ? { people: { type: 'keyword' }, peopleCount: { type: 'integer' } }
-            : {}),
-          ...(item !== 'address'
-            ? { addresses: { type: 'keyword' }, addressesCount: { type: 'integer' } }
-            : {}),
-          ...(item !== 'company'
-            ? { companies: { type: 'keyword' }, companiesCount: { type: 'integer' } }
-            : {}),
-          ...(item !== 'country'
-            ? { countries: { type: 'keyword' }, countriesCount: { type: 'integer' } }
-            : {}),
+          ...(item !== 'person' ? { people: { type: 'keyword' }, peopleCount: { type: 'integer' } } : {}),
+          ...(item !== 'address' ? { addresses: { type: 'keyword' }, addressesCount: { type: 'integer' } } : {}),
+          ...(item !== 'company' ? { companies: { type: 'keyword' }, companiesCount: { type: 'integer' } } : {}),
+          ...(item !== 'country' ? { countries: { type: 'keyword' }, countriesCount: { type: 'integer' } } : {}),
           ...(item !== 'message'
             ? {
                 name: {

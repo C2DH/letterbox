@@ -7,7 +7,7 @@ const config: CodegenConfig = {
       plugins: ['typescript', 'typescript-resolvers'],
       config: {
         defaultScalarType: 'unknown',
-        maybeValue: 'T',
+        maybeValue: 'T | null',
         strictScalars: true,
         useIndexSignature: false,
       },
