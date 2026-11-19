@@ -5,22 +5,9 @@
   overflow-y: hidden;
 }
 
-$header-height: 3em;
-#header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: $header-height;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
 #main {
   width: 100vw;
   height: 100vh;
-  padding-top: $header-height;
   overflow-x: hidden;
   overflow-y: auto;
 }

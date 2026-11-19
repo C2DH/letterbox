@@ -4,6 +4,18 @@
   object-fit: cover;
 }
 
+// Same size as the sidebar navigation links, whether the user is logged in or not:
+.user-panel {
+  min-height: calc(#{$h3-font-size} * #{$line-height-base} + 2 * #{$spacer});
+
+  .avatar {
+    height: 1em;
+    width: 1em;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+}
+
 .user-menu {
   max-width: 20vw;
 
