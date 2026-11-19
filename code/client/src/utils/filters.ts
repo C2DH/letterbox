@@ -1,8 +1,13 @@
-import { DateFilter, FiltersState } from '@ouestware/facets';
+import { DateFilter, FiltersState, KeywordsFilter, KeywordsOperator } from '@ouestware/facets';
 
 import config from '../config';
 import { DATE_FACET, ItemType, TAGS_FACET, VERIFIED_FACET } from '../core/consts';
-import { FilterTypes, SearchFilters } from '../core/graphql';
+import {
+  FilterTypes,
+  KeywordsFilter as GqlKeywordsFilter,
+  KeywordsOperator as GqlKeywordsOperator,
+  SearchFilters,
+} from '../core/graphql';
 
 /**
  * Returns a date filter with both bounds set, defaulting to the extreme years.
@@ -10,6 +15,22 @@ import { FilterTypes, SearchFilters } from '../core/graphql';
  */
 export function getDateFilter({ min, max }: Omit<DateFilter, 'type'>): Required<DateFilter> {
   return { type: 'date', min: min ?? config.minYear, max: max ?? config.maxYear };
+}
+
+/**
+ * Returns a keywords filter. The operator is only set when it is not the default one ("or"), to keep
+ * states (and URLs) unchanged when the operator is not used.
+ */
+export function getKeywordsFilter(values: string[], operator?: KeywordsOperator): KeywordsFilter {
+  return operator === 'and' ? { type: 'keywords', values, operator } : { type: 'keywords', values };
+}
+
+function toSearchKeywordsFilter({ values, operator }: KeywordsFilter): GqlKeywordsFilter {
+  return {
+    type: FilterTypes.Keywords,
+    values,
+    ...(operator === 'and' ? { operator: GqlKeywordsOperator.And } : {}),
+  };
 }
 
 export function filtersStateToSearchFilters({ filters = {}, query }: FiltersState, itemType: ItemType): SearchFilters {
@@ -47,10 +68,7 @@ export function filtersStateToSearchFilters({ filters = {}, query }: FiltersStat
 
   const tagsFilter = filters[TAGS_FACET.id];
   if (tagsFilter && tagsFilter.type === 'keywords') {
-    res.tags = {
-      type: FilterTypes.Keywords,
-      values: tagsFilter.values,
-    };
+    res.tags = toSearchKeywordsFilter(tagsFilter);
   }
 
   // Item type filters:
@@ -65,11 +83,7 @@ export function filtersStateToSearchFilters({ filters = {}, query }: FiltersStat
     const filter = filters[field];
     // If we have a keyword filter (ie some selected element)
     // which type differ from the current type (ie. on companies explore page, filter on companies is disabled, but not the content one )
-    if (filter && filter.type === 'keywords' && field !== itemType)
-      res[gqlField] = {
-        type: FilterTypes.Keywords,
-        values: filter.values,
-      };
+    if (filter && filter.type === 'keywords' && field !== itemType) res[gqlField] = toSearchKeywordsFilter(filter);
   });
 
   return res;

@@ -18,7 +18,7 @@ import {
   VERIFIED_FACET,
 } from '../../core/consts';
 import { useEntityLabels } from '../../hooks/useEntityLabels';
-import { getDateFilter } from '../../utils/filters';
+import { getDateFilter, getKeywordsFilter } from '../../utils/filters';
 import {
   ENTITY_FACETS_ORDER,
   EditTarget,
@@ -209,21 +209,22 @@ export const FiltersSummary: FC<{ itemType: ItemType; count?: number }> = ({ ite
 
   const filters = useMemo(() => state.filters || {}, [state.filters]);
   const getValues = (facet: string) => (filters[facet] as KeywordsFilter | undefined)?.values || [];
+  const getOperator = (facet: string) => (filters[facet] as KeywordsFilter | undefined)?.operator;
   const dateFilter = filters[DATE_FACET.id];
   const { min: dateMin, max: dateMax } = getDateFilter(dateFilter?.type === 'date' ? dateFilter : {});
 
   const addValue = (facet: string, value: ItemValue) => {
     addLabels([value]);
-    setFilter(facet, { type: 'keywords', values: uniq([...getValues(facet), value.value]) });
+    setFilter(facet, getKeywordsFilter(uniq([...getValues(facet), value.value]), getOperator(facet)));
   };
   const replaceValue = (facet: string, oldValue: string, newValue: ItemValue) => {
     addLabels([newValue]);
     const values = uniq(getValues(facet).map((v) => (v === oldValue ? newValue.value : v)));
-    setFilter(facet, { type: 'keywords', values });
+    setFilter(facet, getKeywordsFilter(values, getOperator(facet)));
   };
   const removeValues = (facet: string, toRemove: string[]) => {
     const values = without(getValues(facet), ...toRemove);
-    setFilter(facet, values.length ? { type: 'keywords', values } : undefined);
+    setFilter(facet, values.length ? getKeywordsFilter(values, getOperator(facet)) : undefined);
   };
   const removeClause = (facet: string) => {
     if (facet === QUERY_FACET_ID) setQuery(undefined);

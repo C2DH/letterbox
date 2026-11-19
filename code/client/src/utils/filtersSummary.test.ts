@@ -551,11 +551,76 @@ describe('Filters summary - tags', () => {
       expected: '64 messages tagged "bank", "loan", "tax" or 2 other tags',
     },
     {
+      title: 'two tags (and)',
+      itemType: 'company',
+      count: 64,
+      state: { filters: { tags: { ...kw('bank', 'insurance'), operator: 'and' } } },
+      expected: '64 companies tagged "bank" and "insurance"',
+    },
+    {
       title: 'empty tags filter is ignored',
       itemType: 'message',
       count: 64,
       state: { filters: { tags: kw() } },
       expected: '64 messages',
+    },
+  ];
+
+  test.each(cases)('$title', check);
+});
+
+describe('Filters summary - operator', () => {
+  const and = (...values: string[]) => ({ ...kw(...values), operator: 'and' as const });
+  const cases: Case[] = [
+    {
+      title: '"or" reads like no operator',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: { ...kw('p1', 'p2'), operator: 'or' } } },
+      expected: '5 messages linked to Jean Dupont or Marie Martin',
+    },
+    {
+      title: 'two values (and)',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: and('p1', 'p2') } },
+      expected: '5 messages linked to Jean Dupont and Marie Martin',
+    },
+    {
+      title: 'a single value has no conjunction',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: and('p1') } },
+      expected: '5 messages linked to Jean Dupont',
+    },
+    {
+      title: 'truncated values (and)',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: and('p1', 'p2', 'p3', 'p4', 'p5') } },
+      expected: '5 messages linked to Jean Dupont, Marie Martin, Paul Durand and 2 other people',
+    },
+    {
+      title: 'unknown values (and)',
+      itemType: 'company',
+      count: 5,
+      state: { filters: { country: and('l1', 'unknown1') } },
+      expected: '5 companies in Luxembourg and an unknown country',
+    },
+    {
+      title: 'adding a value (and)',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: and('p1') } },
+      editTarget: { facet: 'person' },
+      expected: '5 messages linked to Jean Dupont and …',
+    },
+    {
+      title: 'operators are per filter',
+      itemType: 'message',
+      count: 5,
+      state: { filters: { person: and('p1', 'p2'), company: kw('c1', 'c2') } },
+      expected: '5 messages linked to Jean Dupont and Marie Martin and to Acme SA or Globex SARL',
     },
   ];
 

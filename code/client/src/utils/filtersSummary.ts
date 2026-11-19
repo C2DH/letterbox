@@ -1,4 +1,4 @@
-import { DateFilter, FiltersState, KeywordsFilter } from '@ouestware/facets';
+import { DateFilter, FiltersState, KeywordsFilter, KeywordsOperator } from '@ouestware/facets';
 
 import {
   APP_LANGUAGE,
@@ -113,12 +113,17 @@ export function getClauseSeparator(index: number, total: number): string {
  * Returns "A", "A or B", "A, B or C", or "A, B, C or 2 other people", as tokens. Unknown values
  * are grouped at the end ("A or 2 unknown people"). When `picking` is true, a picker token is
  * added as the last value ("A, B or [picker]"). When `editing` is set, a picker token replaces
- * that value ("A, [picker] or C").
+ * that value ("A, [picker] or C"). With the "and" operator, "or" is replaced with "and".
  */
 function getValuesTokens(
   facet: string,
   values: SummaryValue[],
-  { expanded, picking, editing }: { expanded?: boolean; picking?: boolean; editing?: string },
+  {
+    expanded,
+    picking,
+    editing,
+    operator,
+  }: { expanded?: boolean; picking?: boolean; editing?: string; operator?: KeywordsOperator },
 ): SummaryToken[] {
   const known = values.filter(({ label }) => label !== null);
   const unknown = values.filter(({ label }) => label === null).map(({ value }) => value);
@@ -137,7 +142,7 @@ function getValuesTokens(
 
   return items.flatMap((token, i) => {
     if (i === 0) return [token];
-    if (i === items.length - 1) return [{ type: 'text', text: ' or ' }, token];
+    if (i === items.length - 1) return [{ type: 'text', text: operator === 'and' ? ' and ' : ' or ' }, token];
     return [{ type: 'text', text: ', ' }, token];
   });
 }
@@ -158,12 +163,13 @@ function getDateTokens(filter: DateFilter, itemType: ItemType): SummaryToken[] |
 }
 
 /**
- * Returns the clause for a keywords facet: "<verb> A, B or C".
+ * Returns the clause for a keywords facet: "<verb> A, B or C" (or "<verb> A, B and C").
  */
 function getKeywordsClause(
   facet: string,
   verb: string,
   values: SummaryValue[],
+  operator: KeywordsOperator | undefined,
   options: FiltersSummaryOptions,
 ): SummaryClause {
   return {
@@ -174,6 +180,7 @@ function getKeywordsClause(
         expanded: options.expandedFacets?.has(facet),
         picking: options.editTarget?.facet === facet && options.editTarget.value === undefined,
         editing: options.editTarget?.facet === facet ? options.editTarget.value : undefined,
+        operator,
       }),
     ],
   };
@@ -252,6 +259,7 @@ export function getFiltersSummary(options: FiltersSummaryOptions): FiltersSummar
         facet,
         verb,
         values.map((value) => ({ value, label: labels[value] })),
+        filter?.operator,
         options,
       ),
     );
@@ -274,6 +282,7 @@ export function getFiltersSummary(options: FiltersSummaryOptions): FiltersSummar
         TAGS_VERB,
         // Tags are their own labels:
         tags.map((value) => ({ value, label: value })),
+        tagsFilter?.type === 'keywords' ? tagsFilter.operator : undefined,
         options,
       ),
     );

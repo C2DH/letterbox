@@ -13,6 +13,8 @@ export const REACT_SELECT_BASE_PROPS: Partial<Props> = {
   styles: {
     control: () => ({}),
     placeholder: (base) => ({ ...base, marginLeft: 0 }),
+    // The default padding makes the indicators taller than the input:
+    clearIndicator: (base) => ({ ...base, padding: 0 }),
   },
   components: {
     DropdownIndicator: () => <RiArrowDownSLine />,

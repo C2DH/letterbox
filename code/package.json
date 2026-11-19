@@ -49,5 +49,10 @@
     "esbuild": true,
     "@apollo/protobufjs": true,
     "@parcel/watcher": true
+  },
+  "overrides": {
+    "@ouestware/hooks": "0.0.1-alpha.8",
+    "@ouestware/loaders": "0.0.1-alpha.7",
+    "@ouestware/infinite-scroll": "0.0.1-alpha.13"
   }
 }

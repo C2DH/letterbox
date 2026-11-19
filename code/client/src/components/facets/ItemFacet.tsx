@@ -31,10 +31,12 @@ import {
 import { useEditionContext } from '../../core/edition';
 import type { AsyncStatus } from '../../types';
 import { getErrorData } from '../../utils/error';
+import { getKeywordsFilter } from '../../utils/filters';
 import { InCartButton } from '../edition/InCartButton';
 import { EditionActionsTooltip } from '../edition/tooltips';
 import { ErrorInline } from '../error/index';
 import { ItemIcon } from '../items/ItemIcon';
+import { OperatorToggle } from './OperatorToggle';
 
 const HistogramRow: FC<
   {
@@ -46,19 +48,7 @@ const HistogramRow: FC<
     Icon: IconType;
     active?: boolean;
   } & ItemValue
-> = ({
-  itemType,
-  selectedType,
-  onClick,
-  value,
-  label,
-  link,
-  maxCount,
-  count,
-  index,
-  Icon,
-  active,
-}) => {
+> = ({ itemType, selectedType, onClick, value, label, link, maxCount, count, index, Icon, active }) => {
   const { enabled } = useEditionContext();
 
   return (
@@ -135,16 +125,7 @@ const Histogram: FC<
     itemType: ItemType;
     selectedType: ItemType;
   } & KeywordsFacetSimpleHistogramProps
-> = ({
-  loading,
-  histogramValues = [],
-  total,
-  maxCount,
-  itemType,
-  selectedType,
-  onChange,
-  values,
-}) => {
+> = ({ loading, histogramValues = [], total, maxCount, itemType, selectedType, onChange, values }) => {
   const selectedValues = useMemo(() => new Set(values || []), [values]);
   const { selected, unselected } = useMemo(() => {
     const valuesDict = keyBy(histogramValues || [], 'value');
@@ -233,8 +214,8 @@ const Histogram: FC<
           <>
             {' '}
             <span className="text-muted ms-2">
-              {(histogramValues.filter((v) => !!v.count).length || 0).toLocaleString(APP_LANGUAGE)}{' '}
-              of {total.toLocaleString(APP_LANGUAGE)}
+              {(histogramValues.filter((v) => !!v.count).length || 0).toLocaleString(APP_LANGUAGE)} of{' '}
+              {total.toLocaleString(APP_LANGUAGE)}
             </span>
           </>
         )}
@@ -243,19 +224,16 @@ const Histogram: FC<
   );
 };
 
-export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
-  itemType,
-  selectedType,
-}) => {
+export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({ itemType, selectedType }) => {
   const { state, loadHistogram, autocomplete } = useFacetsContext();
   const facet = useMemo(() => FACETS_DICT[itemType], [itemType]);
   const { filter, onChange } = useFacet(facet);
+  const keywordsFilter = filter as KeywordsFilter | undefined;
   const [loadDataStatus, setLoadDataStatus] = useState<AsyncStatus>({ type: 'idle' });
 
   const fnAutocomplete = useMemo(() => {
     return facet.type === 'keywords' && facet.autocomplete && autocomplete
-      ? (inputValue: string) =>
-          autocomplete(facet, { ...state, filters: omit(state.filters, facet.id) }, inputValue)
+      ? (inputValue: string) => autocomplete(facet, { ...state, filters: omit(state.filters, facet.id) }, inputValue)
       : undefined;
   }, [facet, autocomplete, state]);
 
@@ -278,12 +256,9 @@ export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
   const inputKeywordsProps = useMemo<InputKeywordsProps<ItemValue>>(
     () => ({
       isMulti: true,
-      values: (filter as KeywordsFilter | undefined)?.values,
+      values: keywordsFilter?.values,
       onChange: (values) =>
-        onChange({
-          type: 'keywords',
-          values: [...((filter as KeywordsFilter | undefined)?.values || []), ...(values || [])],
-        }),
+        onChange(getKeywordsFilter([...(keywordsFilter?.values || []), ...(values || [])], keywordsFilter?.operator)),
       autocomplete: fnAutocomplete,
       loadHistogramData: fnLoadHistogram,
       valueToOption: ({ value, label }) => ({
@@ -291,7 +266,7 @@ export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
         value,
       }),
     }),
-    [filter, fnAutocomplete, fnLoadHistogram, onChange],
+    [keywordsFilter, fnAutocomplete, fnLoadHistogram, onChange],
   );
   const { selectProps } = useInputKeywords<ItemValue>(inputKeywordsProps);
   const histogramProps = {
@@ -301,11 +276,7 @@ export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
       'onChange',
       'paginate',
     ]) as KeywordsFacetSimpleHistogramProps<ItemValue>),
-    onChange: (values: string[] | undefined) =>
-      onChange({
-        type: 'keywords',
-        values: values || [],
-      }),
+    onChange: (values: string[] | undefined) => onChange(getKeywordsFilter(values || [], keywordsFilter?.operator)),
   };
   const histogramData = useKeywordsFacetSimpleHistogram(histogramProps);
 
@@ -361,9 +332,7 @@ export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
 
     writer.write(new TextEncoder().encode(headerLine));
     histogramData.histogramValues?.forEach(({ value, label, count }) => {
-      writer.write(
-        new TextEncoder().encode(`"${label?.split(`"`).join(`""`)}",${count},${value},\n`),
-      );
+      writer.write(new TextEncoder().encode(`"${label?.split(`"`).join(`""`)}",${count},${value},\n`));
     });
     writer.close();
   }, [itemType, selectedType, histogramData]);
@@ -390,19 +359,24 @@ export const ItemFacet: FC<{ itemType: ItemType; selectedType: ItemType }> = ({
         </button>
       </div>
 
-      <AsyncSelect
-        {...selectProps}
-        {...REACT_SELECT_BASE_PROPS}
-        value={null}
-        noOptionsMessage={() => 'Start typing'}
-        placeholder={`Search for ${ITEM_TYPE_LABELS_PLURAL[itemType].toLowerCase()}`}
-      />
-      <Histogram
-        {...histogramProps}
-        {...histogramData}
-        itemType={itemType}
-        selectedType={selectedType}
-      />
+      <div className="d-flex flex-row align-items-stretch gap-2">
+        <div className="flex-grow-1" style={{ minWidth: 0 }}>
+          <AsyncSelect
+            {...selectProps}
+            {...REACT_SELECT_BASE_PROPS}
+            value={null}
+            noOptionsMessage={() => 'Start typing'}
+            placeholder={`Search for ${ITEM_TYPE_LABELS_PLURAL[itemType].toLowerCase()}`}
+          />
+        </div>
+        {!!keywordsFilter?.values.length && (
+          <OperatorToggle
+            operator={keywordsFilter.operator}
+            onChange={(operator) => onChange(getKeywordsFilter(keywordsFilter.values, operator))}
+          />
+        )}
+      </div>
+      <Histogram {...histogramProps} {...histogramData} itemType={itemType} selectedType={selectedType} />
       {loadDataStatus.type === 'error' && <ErrorInline message={loadDataStatus.message} />}
     </>
   );

@@ -564,9 +564,15 @@ export type IndexingPendingModificationsConnection = {
 };
 
 export type KeywordsFilter = {
+  operator?: InputMaybe<KeywordsOperator>;
   type: FilterTypes;
   values: Array<Scalars['String']['input']>;
 };
+
+export enum KeywordsOperator {
+  And = 'and',
+  Or = 'or'
+}
 
 export type Message = {
   __typename?: 'Message';
