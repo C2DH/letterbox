@@ -272,9 +272,15 @@ export type IndexingPendingModification = {
 };
 
 export type KeywordsFilter = {
+  operator?: InputMaybe<KeywordsOperator>;
   type: FilterTypes;
   values: Array<Scalars['String']['input']>;
 };
+
+export enum KeywordsOperator {
+  And = 'and',
+  Or = 'or'
+}
 
 export type Message = {
   __typename?: 'Message';
@@ -688,6 +694,7 @@ export type ResolversTypes = {
   IndexingPendingModification: ResolverTypeWrapper<IndexingPendingModification>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   KeywordsFilter: KeywordsFilter;
+  KeywordsOperator: KeywordsOperator;
   Message: ResolverTypeWrapper<Message>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   NodeIdentification: NodeIdentification;

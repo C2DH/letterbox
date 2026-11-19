@@ -814,9 +814,15 @@ input DateFilter {
   max: Int
 }
 
+enum KeywordsOperator {
+  or
+  and
+}
+
 input KeywordsFilter {
   type: FilterTypes! # keywords
   values: [String!]!
+  operator: KeywordsOperator
 }
 
 input ContentFilter {

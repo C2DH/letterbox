@@ -6,7 +6,7 @@ import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
 import { Request, Response } from 'express';
 import { GraphQLResolveInfo, OperationTypeNode } from 'graphql';
-import { capitalize, head, isNil } from 'lodash';
+import { capitalize, head, isNil, omit } from 'lodash';
 import { readFileSync } from 'node:fs';
 
 import { Services } from '../services';
@@ -15,7 +15,7 @@ import { DatasetImport } from '../services/dataset/import';
 import { DatasetIndexation } from '../services/dataset/indexation';
 import { Elastic } from '../services/elastic';
 import { EsIndices, type ItemType, Neo4jLabels } from '../types';
-import { KeywordsFilter, type NodeItem, Resolvers, SearchFilters } from './generated/types';
+import { type NodeItem, Resolvers } from './generated/types';
 import { Auth } from '~/services/auth';
 
 export const typeDefs = readFileSync(path.resolve(__dirname, './schema.graphql'), 'utf8');
@@ -156,16 +156,24 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
 
     // TOP
     aggregate: async (_root, { itemType, field, query, includes, filters, size }, _context, _info) => {
-      const formattedFilters = (await datasetIndexation.formatFilters(filters)) as Record<string, Filter>;
-      const fieldFilter = formattedFilters[field as keyof SearchFilters] as KeywordsFilter | undefined;
+      const formattedFilters = ((await datasetIndexation.formatFilters(filters)) ?? {}) as Record<string, Filter>;
+      const fieldFilter = formattedFilters[field];
+      const keywordsFieldFilter = fieldFilter?.type === 'keywords' ? fieldFilter : undefined;
+      // Counts must show what clicking a value would give:
+      // - "or": "A or B" does not depend on A, so ignore the filter on this field
+      // - "and": "A and B" needs A, so keep it
+      const countFilters =
+        keywordsFieldFilter && keywordsFieldFilter.operator !== 'and'
+          ? omit(formattedFilters, field)
+          : formattedFilters;
       const results = await elasticSearch.fieldAggregation({
         index: EsIndices[itemType],
         field,
         size: size || 10,
         query: query || '',
         includes: includes || '',
-        includesValues: fieldFilter?.values,
-        filters: formattedFilters,
+        includesValues: keywordsFieldFilter?.values,
+        filters: countFilters,
       });
 
       return datasetIndexation.formatAggregationResults(field, results);
