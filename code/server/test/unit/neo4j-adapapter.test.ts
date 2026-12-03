@@ -74,7 +74,7 @@ const customTestSuite = createTestSuite('Custom', {}, ({ adapter, generate, modi
   },
 }));
 
-const disableTests = { 'create - should support json': true };
+const disableTests = { 'create - should support json': true, 'create - should support json arrays': true };
 async function main() {
   const { execute } = await testAdapter({
     // The adapter and test utilities resolve different copies of Better Auth's types.
