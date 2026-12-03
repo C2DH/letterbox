@@ -1,4 +1,5 @@
-import { FC } from 'react';
+import cx from 'classnames';
+import { FC, PropsWithChildren } from 'react';
 import { BsXOctagonFill } from 'react-icons/bs';
 
 import { getErrorData } from '../../utils/error';
@@ -12,9 +13,16 @@ export const Error: FC<{ error?: unknown }> = ({ error }) => {
   return <Error500 message={data.message} />;
 };
 
-export const ErrorInline: FC<{ message?: string }> = ({ message }) => (
-  <div className="d-flex align-items-center justify-content-center">
-    <BsXOctagonFill className="text-danger me-1" />{' '}
-    <span className="text-center">{message || 'Sorry, an error occured'}</span>
+export const ErrorInline: FC<PropsWithChildren<{ className?: string; message?: string }>> = ({
+  className,
+  message,
+  children,
+}) => (
+  <div className={cx('d-flex flex-column align-items-center justify-content-center', className)}>
+    <div className={'d-flex align-items-center justify-content-center'}>
+      <BsXOctagonFill className="text-danger me-1" />{' '}
+      <span className="text-center">{message || 'Sorry, an error occured'}</span>
+    </div>
+    {children}
   </div>
 );

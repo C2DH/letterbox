@@ -2,15 +2,9 @@ import { Facet } from '@ouestware/facets';
 import { ValueWithCount } from '@ouestware/facets-client';
 import { keyBy, without } from 'lodash';
 import type { IconType } from 'react-icons';
-import {
-  RiArticleLine,
-  RiBuildingLine,
-  RiFlagLine,
-  RiMapPin2Line,
-  RiUser2Line,
-} from 'react-icons/ri';
+import { RiArticleLine, RiBuildingLine, RiFlagLine, RiMapPin2Line, RiUser2Line } from 'react-icons/ri';
 
-import { AggregationFields, DataItemType } from './graphql';
+import { DataItemType } from './graphql';
 
 export const APP_LANGUAGE = 'en-US';
 
@@ -52,12 +46,12 @@ export const ITEM_TYPES_AFFINITIES: Record<ItemType, Set<ItemType>> = {
 };
 
 export const ITEM_TYPE_TO_FIELD = {
-  company: AggregationFields.Companies,
-  address: AggregationFields.Addresses,
-  country: AggregationFields.Countries,
-  person: AggregationFields.People,
-  tags: AggregationFields.Tags,
+  company: 'companies',
+  address: 'addresses',
+  country: 'countries',
+  person: 'people',
   message: 'messages',
+  tags: 'tags',
 } as const;
 
 export const ITEM_TYPE_TO_COUNT_FIELD = {
@@ -119,4 +113,4 @@ export const FACETS_DICT = keyBy(FACETS, 'id');
 
 export type ItemValue = ValueWithCount & { link?: string; label?: string };
 
-export const DEFAULT_TOOLTIP_CLASSNAME = 'tooltip show opacity-100 py-1';
+export const DEFAULT_TOOLTIP_CLASSNAME = 'tooltip show opacity-100 text-primary';

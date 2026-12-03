@@ -4,19 +4,19 @@ import { delegateToSchema } from '@graphql-tools/delegate';
 import { ExtractField } from '@graphql-tools/wrap';
 import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
-import { Request, Response } from 'express';
 import { GraphQLResolveInfo, OperationTypeNode } from 'graphql';
 import { capitalize, head, isNil, omit } from 'lodash';
 import { readFileSync } from 'node:fs';
 
-import { Services } from '../services';
-import { DatasetEdition } from '../services/dataset/edition';
-import { DatasetImport } from '../services/dataset/import';
-import { DatasetIndexation } from '../services/dataset/indexation';
-import { Elastic } from '../services/elastic';
-import { EsIndices, type ItemType, Neo4jLabels } from '../types';
-import { type NodeItem, Resolvers } from './generated/types';
+import { EsIndices, type ItemType, Neo4jLabels } from '../../types';
+import { type GraphqlDatasetContext } from './index';
+import { type NodeItem, Resolvers } from './types';
+import { Services } from '~/services';
 import { Auth } from '~/services/auth';
+import { DatasetEdition } from '~/services/dataset/edition';
+import { DatasetImport } from '~/services/dataset/import';
+import { DatasetIndexation } from '~/services/dataset/indexation';
+import { Elastic } from '~/services/elastic';
 
 export const typeDefs = readFileSync(path.resolve(__dirname, './schema.graphql'), 'utf8');
 
@@ -24,7 +24,6 @@ const datasetImport = Services.get(DatasetImport);
 const datasetIndexation = Services.get(DatasetIndexation);
 const datasetEdition = Services.get(DatasetEdition);
 const elasticSearch = Services.get(Elastic);
-const auth = Services.get(Auth);
 
 /**
  * Delegate part of the graphql query to dynamically return NodeItems
@@ -89,7 +88,7 @@ async function getGraphQlItem<T>(
 /**
  * GraphQL schema resolvers
  */
-export const resolvers: Resolvers<{ req: Request; res: Response }> = {
+export const resolvers: Resolvers<GraphqlDatasetContext> = {
   NodeItem: {
     __resolveType(obj, _contextValue, _info) {
       // on union, neo4j add a `__resolveType` field
@@ -180,23 +179,22 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
     },
 
     // Pending modifications
-    countItemsWithPendingModifications: async () => {
+    countItemsWithPendingModifications: async (_root, _params, _context, _info) => {
       return await datasetEdition.countItemsWithPendingModifications();
-    },
-
-    /**
-     * Returns the current user or null
-     */
-    whoami: async (_root, _params, context, _info) => {
-      return auth.getUser(context.req);
     },
   },
   Mutation: {
-    import: async (_root, { fileNamePattern }, _context, _info) => {
+    import: async (_root, { fileNamePattern }, context, _info) => {
+      // Check user
+      Auth.checkUserCanAdmin(context.user, context.datasetSlug);
+
       const reFileNamePattern: RegExp | undefined = fileNamePattern ? new RegExp(fileNamePattern, 'i') : undefined;
       return await datasetImport.doImport(reFileNamePattern);
     },
-    index: async () => {
+    index: async (_root, _params, context, _info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       return await datasetIndexation.doIndexation();
     },
 
@@ -204,6 +202,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
      * Create a new node on the specified messageparams.
      */
     createNode: async (_root, { messageId, type, name }, context, info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       const node = await datasetEdition.createNode(messageId, type, name);
       const data = await getGraphQlItem(node.type, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${node.id} not found`);
@@ -214,6 +215,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
      * Rename a node value
      */
     renameNode: async (_root, { type, id, name }, context, info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       await datasetEdition.renameNode(type, id, name);
       const data = await getGraphQlItem(type, id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
@@ -223,7 +227,10 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
     /**
      * Delete a node
      */
-    deleteNode: async (_root, { type, id }) => {
+    deleteNode: async (_root, { type, id }, context) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       await datasetEdition.deleteNode(type, id);
       return true;
     },
@@ -231,7 +238,10 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
     /**
      * Delete a node
      */
-    unlinkNode: async (_root, { type, id, messageId }) => {
+    unlinkNode: async (_root, { type, id, messageId }, context) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       await datasetEdition.unlinkNode(type, id, messageId);
       return true;
     },
@@ -240,6 +250,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
      * Change node's type
      */
     changeType: async (_root, { type, id, newType }, context, info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       const node = await datasetEdition.changeNodeType(type, id, newType);
       const data = await getGraphQlItem(newType, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
@@ -250,6 +263,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
      * Split a node
      */
     splitNode: async (_root, { type, id, values }, context, info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       const result = await datasetEdition.splitNode(type, id, values);
       const data = await getGraphQlItems(
         type,
@@ -265,6 +281,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
      * Merge nodes
      */
     mergeNodes: async (__DirectiveLocation, { nodes, type, name }, context, info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       const node = await datasetEdition.mergeNodes(nodes, type, name);
       const data = await getGraphQlItem(node.type, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${name} not found`);
@@ -273,14 +292,21 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
     /**
      * Index pending mutations
      */
-    indexPendingModifications: async () => {
+    indexPendingModifications: async (_root, _params, context, _info) => {
+      // Check user
+      Auth.checkUserCanWrite(context.user, context.datasetSlug);
+
       const report = await datasetEdition.indexPendingModifications();
       return report;
     },
+
     /**
      * Tags and verified
      */
     setNodeTags: async (_root, { type, id, tags }, context, info) => {
+      // Check user
+      Auth.checkUserCanRead(context.user, context.datasetSlug);
+
       await datasetEdition.updateNodeTagsVerified(type, id, { tags });
       const data = await getGraphQlItem(type, id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
@@ -288,6 +314,9 @@ export const resolvers: Resolvers<{ req: Request; res: Response }> = {
     },
 
     setNodeVerified: async (_root, { type, id, verified }, context, info) => {
+      // Check user
+      Auth.checkUserCanRead(context.user, context.datasetSlug);
+
       await datasetEdition.updateNodeTagsVerified(type, id, { verified });
       const data = await getGraphQlItem(type, id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);

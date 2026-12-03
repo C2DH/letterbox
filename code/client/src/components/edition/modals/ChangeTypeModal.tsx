@@ -1,18 +1,13 @@
 import { LoaderFill } from '@ouestware/loaders';
 import { Modal, useModal } from '@ouestware/modals';
-import { useCallback, useState, type FC } from 'react';
+import { type FC, useCallback, useState } from 'react';
 
 import { DataItemType } from '../../../core/graphql';
 import { useItemActions } from '../../../hooks/useItemActions';
 import type { AsyncStatus } from '../../../types';
 import { getErrorData } from '../../../utils/error';
 
-const TYPE_OPTIONS = [
-  DataItemType.Address,
-  DataItemType.Company,
-  DataItemType.Country,
-  DataItemType.Person,
-];
+const TYPE_OPTIONS = [DataItemType.Address, DataItemType.Company, DataItemType.Country, DataItemType.Person];
 
 type ChangeTypeModalProps = {
   type: DataItemType;
@@ -60,9 +55,7 @@ export const ChangeTypeModal: FC<ChangeTypeModalProps> = ({ type, id, label, onS
         }}
       >
         {/* Displaying error message if needed*/}
-        {status.type === 'error' && (
-          <p className="text-danger text-center my-3">{status.message}</p>
-        )}
+        {status.type === 'error' && <p className="text-danger text-center my-3">{status.message}</p>}
 
         <div className="mb-3">
           <label htmlFor="type" className="form-label">
@@ -85,18 +78,10 @@ export const ChangeTypeModal: FC<ChangeTypeModalProps> = ({ type, id, label, onS
         {status.type === 'loading' && <LoaderFill />}
       </form>
       <div className="col d-flex justify-content-between">
-        <button
-          className="btn btn-outline-danger"
-          onClick={closeModal}
-          disabled={status.type === 'loading'}
-        >
+        <button className="btn btn-outline-danger" onClick={closeModal} disabled={status.type === 'loading'}>
           Cancel
         </button>
-        <button
-          className="btn btn-success"
-          form="changeTypeForm"
-          disabled={status.type === 'loading'}
-        >
+        <button className="btn btn-success" form="changeTypeForm" disabled={status.type === 'loading'}>
           Submit
         </button>
       </div>

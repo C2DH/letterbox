@@ -4,8 +4,8 @@ import cx from 'classnames';
 import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import * as authClient from '../../../core/auth';
-import { Input } from '../../Input';
+import * as authClient from '../../core/auth';
+import { Input } from '../Input';
 
 export const RequestResetPasswordForm: FC<{ className?: string; onSuccess?: () => void }> = ({
   className,

@@ -1,28 +1,27 @@
 import { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
-  schema: 'http://localhost:4000/graphql',
-  documents: ['src/**/*.ts([x])?', '!src/core/graphql/generated/*'],
+  schema: ['http://localhost:4000/api/graphql', 'http://localhost:4000/api/lux/graphql'],
+  documents: ['src/**/*.{ts,tsx}', '!src/core/graphql/generated/*'],
   generates: {
     './src/core/graphql/generated/': {
-      //plugins: ['typescript', 'typescript-operations'],
       preset: 'client',
       presetConfig: {
         fragmentMasking: false,
       },
       config: {
         dedupeFragments: true,
-        //     scalars: {
-        //       DateTime: 'Date',
-        //       Int64: 'string',
-        //     },
+        maybeValue: 'T | null',
+      },
+    },
+    './src/core/graphql/generated/types.ts': {
+      plugins: ['typescript'],
+      config: {
+        maybeValue: 'T | null',
       },
     },
   },
-  watchConfig: {
-    usePolling: true,
-    interval: 1000,
-  },
+  watch: true,
 };
 
 export default config;

@@ -55,12 +55,17 @@ export const Neo4jLabelsPendingModificationsLabels = {
   IndexingPendingModification: 'IndexingPendingModification',
 };
 
+export const ROLES = ['admin', 'writer', 'reader'] as const;
+export type Role = (typeof ROLES)[number];
+
 export interface UserDto {
   id: string;
   name: string;
   email: string;
   emailVerified: boolean;
   image?: string | null;
+  role: 'admin' | 'user';
   createdAt: Date;
   updatedAt: Date;
+  datasets: Record<string, Role>;
 }

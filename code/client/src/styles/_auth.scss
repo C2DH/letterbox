@@ -7,13 +7,13 @@
 // Same size as the sidebar navigation links, whether the user is logged in or not:
 .user-panel {
   min-height: calc(#{$h3-font-size} * #{$line-height-base} + 2 * #{$spacer});
+}
 
-  .avatar {
-    height: 1em;
-    width: 1em;
-    border-radius: 50%;
-    vertical-align: middle;
-  }
+.avatar {
+  height: 1.5em;
+  width: 1.5em;
+  border-radius: 50%;
+  vertical-align: middle;
 }
 
 .user-menu {

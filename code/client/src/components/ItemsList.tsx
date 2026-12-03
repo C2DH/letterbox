@@ -9,7 +9,7 @@ import { RiDownloadLine } from 'react-icons/ri';
 import streamSaver from 'streamsaver';
 
 import { APP_LANGUAGE, ITEM_TYPE_LABELS_PLURAL, ITEM_TYPE_TO_DATA_TYPE, ItemType } from '../core/consts';
-import { EsSortDirection, NodeItem } from '../core/graphql';
+import type { EsSortDirection, NodeItem } from '../core/graphql';
 import { searchItems } from '../core/graphql/queries/search';
 import type { AsyncStatus } from '../types';
 import { escapeToCSVValue, objectToCSV } from '../utils/csv';
@@ -46,13 +46,13 @@ export const ItemsList: FC<{ itemType: ItemType }> = ({ itemType }) => {
     async (from: number, limit = 30) => {
       try {
         setLoadDataStatus({ type: 'loading' });
-        const sortBy = [{ direction: EsSortDirection.Desc, field: '_score' }];
+        const sortBy = [{ direction: 'desc' as EsSortDirection, field: '_score' }];
         switch (itemType) {
           case 'company':
-            sortBy.push({ direction: EsSortDirection.Desc, field: 'peopleCount' });
+            sortBy.push({ direction: 'desc' as EsSortDirection, field: 'peopleCount' });
             break;
           default:
-            sortBy.push({ direction: EsSortDirection.Desc, field: 'companiesCount' });
+            sortBy.push({ direction: 'desc' as EsSortDirection, field: 'companiesCount' });
             break;
         }
         const { data, error } = await client.query({

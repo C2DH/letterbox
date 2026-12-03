@@ -89,7 +89,7 @@ export const merge = graphql(`
 `);
 
 export const setTagsMutation = graphql(`
-  mutation SetNodeTags($type: DataItemType!, $id: ID!, $tags: [String]!) {
+  mutation SetNodeTags($type: DataItemType!, $id: ID!, $tags: [String!]!) {
     result: setNodeTags(type: $type, id: $id, tags: $tags) {
       ... on Address {
         ...AddressInline

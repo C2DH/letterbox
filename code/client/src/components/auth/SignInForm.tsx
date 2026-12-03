@@ -5,8 +5,10 @@ import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
-import * as authClient from '../../../core/auth';
-import { Input } from '../../Input';
+import * as authClient from '../../core/auth';
+import { Input } from '../Input';
+import { ErrorInline } from '../error';
+import { ReSendVerificationEmail } from './ReSendVericiationEmail';
 import { RequestResetPasswordForm } from './RequestResetPasswordForm';
 import SignUpForm from './SignUpForm';
 
@@ -20,6 +22,7 @@ const SignInForm: FC<{ className?: string; onSuccess?: () => void }> = ({ classN
     register,
     handleSubmit,
     formState: { errors },
+    getValues,
   } = useForm<{
     password: string;
     email: string;
@@ -44,7 +47,13 @@ const SignInForm: FC<{ className?: string; onSuccess?: () => void }> = ({ classN
         });
       })}
     >
-      {error && <p className="text-danger text-center">{error}</p>}
+      {error && (
+        <>
+          <ErrorInline className="my-3 p-1 bg-danger-subtle" message={error}>
+            {error === 'Email not verified' && <ReSendVerificationEmail email={getValues().email} />}
+          </ErrorInline>
+        </>
+      )}
       <Input
         id="email"
         type="string"

@@ -1,19 +1,19 @@
+import * as neo4j from 'neo4j-driver';
 import Boom from '@hapi/boom';
 import { parallelize } from '@ouestware/async';
 import { getLogger } from '@ouestware/node-logger';
 import { flatten, isNil, uniq } from 'lodash';
 import type { Transaction } from 'neo4j-driver';
-import * as neo4j from 'neo4j-driver';
 import { inject, singleton } from 'tsyringe';
 import { v4 as uuid } from 'uuid';
 
 import config from '../../config';
-import { NodeItem } from '../../graphql/generated/types';
+import { NodeItem } from '../../graphql/dataset/types';
 import {
   ImportReport,
+  type ItemType,
   Neo4jLabels,
   Neo4jLabelsPendingModificationsLabels,
-  type ItemType,
   type NodeItemDefinition,
 } from '../../types';
 import { Neo4j } from '../neo4j';
@@ -295,8 +295,7 @@ export class DatasetEdition {
     this.log.debug('Merge nodes', { nodes, targetType, targetName });
 
     // Some checks
-    if (nodes.some((n) => n.type === 'message'))
-      throw Boom.badRequest(`Merging message node is not allowed`);
+    if (nodes.some((n) => n.type === 'message')) throw Boom.badRequest(`Merging message node is not allowed`);
 
     const session = this.neo4j.getWriteSession();
     const tx = session.beginTransaction();
@@ -327,9 +326,7 @@ export class DatasetEdition {
         {
           id: targetId,
           name: targetName,
-          otherNames: uniq(
-            flatten(mergeData.map((n) => n.otherNames || [].filter((n) => !isNil(n)))),
-          ),
+          otherNames: uniq(flatten(mergeData.map((n) => n.otherNames || [].filter((n) => !isNil(n))))),
         },
       );
       const targetElementId = await this.neo4j.getTxFirstResultQuery<string>(
@@ -388,11 +385,7 @@ export class DatasetEdition {
   /**
    * Split a node in multiples
    */
-  async splitNode(
-    type: ItemType,
-    id: string,
-    newNames: string[],
-  ): Promise<{ nodes: NodeItemDefinition[] }> {
+  async splitNode(type: ItemType, id: string, newNames: string[]): Promise<{ nodes: NodeItemDefinition[] }> {
     this.log.debug('Split node', { type, id, newNames });
 
     // Some checks
@@ -435,10 +428,7 @@ export class DatasetEdition {
 
       // Commit
       await tx.commit();
-      await this.updateNodesInMainIndex([
-        { type, id },
-        ...newNodes.map((n) => ({ type, id: n.id })),
-      ]);
+      await this.updateNodesInMainIndex([{ type, id }, ...newNodes.map((n) => ({ type, id: n.id }))]);
 
       // return the list of node created
       return { nodes: newNodes.map((n) => ({ type, id: n.id })) };
@@ -459,9 +449,7 @@ export class DatasetEdition {
     // Check lock node existence
     const lockNode = await this.getIndexingPendingModificationLockNode();
     if (lockNode !== null) {
-      throw new Error(
-        `Can't index pending modification, an existing process is already running since ${lockNode}`,
-      );
+      throw new Error(`Can't index pending modification, an existing process is already running since ${lockNode}`);
     }
     const nbItems = await this.countItemsWithPendingModifications();
     this.log.debug(`start indexation task for ${nbItems}`);
@@ -594,9 +582,7 @@ export class DatasetEdition {
         // how many items were modified during the process
         nbItemsModifiedDuringProcess = await this.countItemsWithPendingModifications();
         if (nbItemsModifiedDuringProcess > 0) {
-          this.log.info(
-            `Indexation process restarting for ${nbItemsModifiedDuringProcess} new modified items`,
-          );
+          this.log.info(`Indexation process restarting for ${nbItemsModifiedDuringProcess} new modified items`);
           //update total cases in lock node
           await this.neo4j.getFirstResultQuery(
             ` MATCH (n:${Neo4jLabelsPendingModificationsLabels.IndexingPendingModification})
@@ -647,11 +633,7 @@ export class DatasetEdition {
   /**
    * Set Node tags
    */
-  async updateNodeTagsVerified(
-    type: ItemType,
-    id: string,
-    props: Partial<Pick<NodeItem, 'tags' | 'verified'>>,
-  ) {
+  async updateNodeTagsVerified(type: ItemType, id: string, props: Partial<Pick<NodeItem, 'tags' | 'verified'>>) {
     await this.neo4j.getFirstResultQuery(
       ` MATCH (n:${Neo4jLabels[type]} {id:$id})
         SET n += $props
@@ -710,10 +692,7 @@ export class DatasetEdition {
    * @param messageIds
    * @returns
    */
-  private async markMessagesForReIndexing(
-    tx: neo4j.Transaction,
-    messageIds: string[],
-  ): Promise<void> {
+  private async markMessagesForReIndexing(tx: neo4j.Transaction, messageIds: string[]): Promise<void> {
     this.log.debug(`Marking ${messageIds.length} messages for re-indexing`);
     if (messageIds.length === 0) return;
     await this.neo4j.getTxResultQuery(

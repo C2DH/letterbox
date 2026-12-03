@@ -3,7 +3,7 @@ import { Elastic as OWElastic } from '@ouestware/node-elasticsearch';
 import { singleton } from 'tsyringe';
 
 import config from '../config';
-import { SortBy } from '../graphql/generated/types';
+import { SortBy } from '../graphql/dataset/types';
 
 @singleton()
 export class Elastic extends OWElastic {

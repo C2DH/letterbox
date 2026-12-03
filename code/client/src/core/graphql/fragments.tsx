@@ -118,3 +118,14 @@ export const PersonItemCounts = graphql(`
     peopleCount
   }
 `);
+
+export const User = graphql(`
+  fragment UserFragment on User {
+    id
+    name
+    email
+    image
+    role
+    datasets
+  }
+`);

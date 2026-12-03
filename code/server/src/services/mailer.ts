@@ -29,7 +29,7 @@ export class Mailer {
   /**
    * Send forgot password email.
    */
-  userForgotPassword(user: UserDto, url: string): Promise<void> {
+  userForgotPassword(user: Pick<UserDto, 'email' | 'name'>, url: string): Promise<void> {
     this.log.debug('Sending forgot password', { user, url });
     const markdown = `
 ---
@@ -55,7 +55,7 @@ You told us you forgot your password. Click below to choose a new one
   /**
    * Send account confirmation email.
    */
-  userConfirmation(user: UserDto, url: string): Promise<void> {
+  userConfirmation(user: Pick<UserDto, 'email'>, url: string): Promise<void> {
     this.log.debug('Sending email verification', { user, url });
     const markdown = `
 ---

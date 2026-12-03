@@ -27,9 +27,7 @@ export const ItemCard: FC<{
   const { enabled } = useEditionContext();
 
   if (data.__typename !== ITEM_TYPE_LABELS[itemType])
-    throw new Error(
-      `NodeItem __typename "${data.__typename}" should match page item type "${itemType}"`,
-    );
+    throw new Error(`NodeItem __typename "${data.__typename}" should match page item type "${itemType}"`);
 
   let content: ReactNode = null;
   switch (itemType) {

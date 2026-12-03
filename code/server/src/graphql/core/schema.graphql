@@ -1,0 +1,48 @@
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Define custom Graphql types
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scalar RoleByDatasets
+
+enum CoreRole {
+  admin
+  user
+}
+
+enum DatatsetRole {
+  admin
+  writer
+  reader
+}
+
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  image: String
+  role: CoreRole!
+  datasets: RoleByDatasets
+}
+
+type Query {
+  """
+  Returns the connected user
+  """
+  whoami: User
+
+  """
+  Search users
+  """
+  listUsers(search: String, inDataset: String, notInDataset: String, offset: Int): [User!]!
+}
+
+type Mutation {
+  """
+  Update the role of user
+  """
+  updateUserRole(userId: String!, role: CoreRole!): Boolean
+
+  """
+  Update the role of a user on a dataset
+  """
+  updateUserDatasetRole(userId: String!, datasetSlug: String!, role: DatatsetRole): Boolean
+}

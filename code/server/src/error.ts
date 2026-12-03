@@ -1,6 +1,6 @@
 import * as Boom from '@hapi/boom';
-import { getLogger } from '@ouestware/node-logger';
 import * as express from 'express';
+import { getLogger } from '@ouestware/node-logger';
 
 // Logger
 const log = getLogger('Error');
@@ -35,6 +35,7 @@ export function errorFilter(
   res: express.Response,
   next: express.NextFunction,
 ): express.Response | void {
+  console?.log('errorFilter', err);
   if (err instanceof Error) {
     const code = getErrorStatusCode(err);
     const body = {
@@ -43,8 +44,7 @@ export function errorFilter(
       message: err.message || 'An error occurred',
       stack: process.env.NODE_ENV !== 'production' ? err.stack : undefined,
     };
-    if (!(400 <= body.code && body.code < 500))
-      log.error(`Url ${req.originalUrl} produced http error`, body);
+    if (!(400 <= body.code && body.code < 500)) log.error(`Url ${req.originalUrl} produced http error`, body);
     return res.status(code).json(body);
   }
   next();

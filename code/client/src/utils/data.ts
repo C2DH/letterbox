@@ -1,15 +1,15 @@
 import type { ItemType } from '../core/consts';
 import {
-  MessageInlineFragment,
-  NodeItem,
   type Address,
   type Company,
   type Country,
   type Message,
+  MessageInlineFragment,
+  NodeItem,
   type Person,
 } from '../core/graphql';
 
-export function getMessageName(data: MessageInlineFragment): string {
+export function getMessageName(data: Pick<MessageInlineFragment, 'year' | 'companies'>): string {
   return `${data.year}, ${data.companies?.map((company) => company.name).join(', ')}`;
 }
 
@@ -28,9 +28,7 @@ export function getItemName(data: NodeItem): string {
 }
 
 export const ITEM_CSV_FIELDS_BY_TYPE: Record<ItemType, Array<string>> = {
-  message: ['id', 'year', 'filename', 'pageNumber', 'tags', 'verified', 'message'] as Array<
-    keyof Message
-  >,
+  message: ['id', 'year', 'filename', 'pageNumber', 'tags', 'verified', 'message'] as Array<keyof Message>,
   company: ['id', 'name', 'tags', 'verified'] as Array<keyof Company>,
   person: ['id', 'name', 'tags', 'verified'] as Array<keyof Person>,
   address: ['id', 'name', 'tags', 'verified'] as Array<keyof Address>,

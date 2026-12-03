@@ -7,7 +7,7 @@ import { batcher } from 'ts-stream';
 import { inject, singleton } from 'tsyringe';
 
 import config from '../../config';
-import { AggregateResults, AggregationFields, NodeItem, SearchFilters } from '../../graphql/generated/types';
+import { AggregateResults, AggregationFields, NodeItem, SearchFilters } from '../../graphql/dataset/types';
 import {
   EsIndices,
   ImportReport,

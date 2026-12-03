@@ -519,8 +519,6 @@ export type Query = {
   scroll?: Maybe<SearchResults>;
   /** Search for Items using a set of filters */
   search?: Maybe<SearchResults>;
-  /** Returns the connected user */
-  whoami?: Maybe<User>;
 };
 
 
@@ -573,15 +571,6 @@ export type SearchResults = {
 export type SortBy = {
   direction: EsSortDirection;
   field: Scalars['String']['input'];
-};
-
-export type User = {
-  __typename?: 'User';
-  email: Scalars['String']['output'];
-  emailVerified: Scalars['Boolean']['output'];
-  id: Scalars['ID']['output'];
-  image?: Maybe<Scalars['String']['output']>;
-  name: Scalars['String']['output'];
 };
 
 export type YearCountResult = {
@@ -707,7 +696,6 @@ export type ResolversTypes = {
   SearchResults: ResolverTypeWrapper<Omit<SearchResults, 'results'> & { results: Array<Maybe<ResolversTypes['NodeItem']>> }>;
   SortBy: SortBy;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
-  User: ResolverTypeWrapper<User>;
   YearCountResult: ResolverTypeWrapper<YearCountResult>;
 };
 
@@ -742,7 +730,6 @@ export type ResolversParentTypes = {
   SearchResults: Omit<SearchResults, 'results'> & { results: Array<Maybe<ResolversParentTypes['NodeItem']>> };
   SortBy: SortBy;
   String: Scalars['String']['output'];
-  User: User;
   YearCountResult: YearCountResult;
 };
 
@@ -919,21 +906,12 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   countItemsWithPendingModifications?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   scroll?: Resolver<Maybe<ResolversTypes['SearchResults']>, ParentType, ContextType, RequireFields<QueryScrollArgs, 'itemType' | 'scrollId'>>;
   search?: Resolver<Maybe<ResolversTypes['SearchResults']>, ParentType, ContextType, RequireFields<QuerySearchArgs, 'filters' | 'itemType'>>;
-  whoami?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
 };
 
 export type SearchResultsResolvers<ContextType = any, ParentType extends ResolversParentTypes['SearchResults'] = ResolversParentTypes['SearchResults']> = {
   results?: Resolver<Array<Maybe<ResolversTypes['NodeItem']>>, ParentType, ContextType>;
   scrollId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-};
-
-export type UserResolvers<ContextType = any, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
-  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type YearCountResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['YearCountResult'] = ResolversParentTypes['YearCountResult']> = {
@@ -957,7 +935,6 @@ export type Resolvers<ContextType = any> = {
   Person?: PersonResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   SearchResults?: SearchResultsResolvers<ContextType>;
-  User?: UserResolvers<ContextType>;
   YearCountResult?: YearCountResultResolvers<ContextType>;
 };
 

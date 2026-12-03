@@ -2,7 +2,7 @@ import { graphql } from '../generated/gql';
 
 export const getCountryById = graphql(`
   query GetCountryById($id: ID!) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       id
       name
       otherNames
@@ -15,7 +15,7 @@ export const getCountryById = graphql(`
 
 export const getCountryItemsCounts = graphql(`
   query GetCountryItemsCounts($id: ID!) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       ...CountryItemsCounts
     }
   }
@@ -23,7 +23,7 @@ export const getCountryItemsCounts = graphql(`
 
 export const getCountryItemsCountsWithCommons = graphql(`
   query GetCountryItemsCountsWithCommons($id: ID!, $fromType: String!, $fromId: ID!) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       ...CountryItemsCounts
       commonCount: commonCompaniesCount(type: $fromType, id: $fromId)
     }
@@ -32,7 +32,7 @@ export const getCountryItemsCountsWithCommons = graphql(`
 
 export const getCountryCompanies = graphql(`
   query GetCountryCompanies($id: ID!, $skip: Int, $limit: Int) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       companies(skip: $skip, limit: $limit) {
         ...CompanyInline
       }
@@ -42,7 +42,7 @@ export const getCountryCompanies = graphql(`
 
 export const getCountryAddresses = graphql(`
   query GetCountryAddresses($id: ID!, $skip: Int, $limit: Int) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       addresses(skip: $skip, limit: $limit) {
         ...AddressInline
       }
@@ -52,7 +52,7 @@ export const getCountryAddresses = graphql(`
 
 export const getCountryMessages = graphql(`
   query GetCountryMessages($id: ID!, $skip: Int, $limit: Int) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       messages(skip: $skip, limit: $limit) {
         ...MessageInline
       }
@@ -62,7 +62,7 @@ export const getCountryMessages = graphql(`
 
 export const getCountryPeople = graphql(`
   query GetCountryPeople($id: ID!, $skip: Int, $limit: Int) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       people(skip: $skip, limit: $limit) {
         ...PersonInline
       }
@@ -72,7 +72,7 @@ export const getCountryPeople = graphql(`
 
 export const getCountryCountries = graphql(`
   query GetCountryCountries($id: ID!, $skip: Int, $limit: Int) {
-    result: countries(where: { id_EQ: $id }) {
+    result: countries(where: { id: { eq: $id } }) {
       countries(skip: $skip, limit: $limit) {
         ...CountryInline
       }

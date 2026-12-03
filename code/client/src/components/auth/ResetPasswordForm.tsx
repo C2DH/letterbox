@@ -3,10 +3,10 @@ import cx from 'classnames';
 import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import * as authClient from '../../../core/auth';
-import { Input } from '../../Input';
+import * as authClient from '../../core/auth';
+import { Input } from '../Input';
 
-export const ChangePasswordForm: FC<{ className?: string; onSuccess?: () => void }> = ({ className, onSuccess }) => {
+export const ResetPasswordForm: FC<{ className?: string; onSuccess?: () => void }> = ({ className, onSuccess }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<{ type: string; content: string } | null>(null);
 
@@ -25,14 +25,13 @@ export const ChangePasswordForm: FC<{ className?: string; onSuccess?: () => void
       className={className}
       onSubmit={handleSubmit(async (data) => {
         setMessage(null);
-        await authClient.changePassword(
+        const token = new URLSearchParams(window.location.search).get('token') ?? undefined;
+        await authClient.resetPassword(
           {
             newPassword: data.newPassword,
-            currentPassword: data.currentPassword,
-            // revoke all other sessions the user is signed into
-            revokeOtherSessions: true,
           },
           {
+            query: { token },
             onRequest: () => setLoading(true),
             onResponse: () => setLoading(false),
             onSuccess: () => {
@@ -47,15 +46,6 @@ export const ChangePasswordForm: FC<{ className?: string; onSuccess?: () => void
       })}
     >
       {message && <p className={cx('text-center', `text-${message.type}`)}>{message.content}</p>}
-      <Input
-        id="currentPassword"
-        type="password"
-        label="Current password"
-        register={register('currentPassword', {
-          required: true,
-        })}
-        error={errors.currentPassword}
-      />
       <Input
         id="newPassword"
         type="password"

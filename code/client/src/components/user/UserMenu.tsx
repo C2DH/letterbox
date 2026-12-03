@@ -1,32 +1,25 @@
-import { Loader } from '@ouestware/loaders';
 import { Modal, useModal } from '@ouestware/modals';
-import { useNotifications } from '@ouestware/notifications';
 import { Tooltip } from '@ouestware/tooltip';
-import { FC, useMemo } from 'react';
-import { RiDoorOpenFill, RiLockPasswordFill, RiLoginBoxLine, RiUserLine } from 'react-icons/ri';
+import { FC } from 'react';
+import { RiDoorOpenFill, RiLockPasswordFill, RiLoginBoxLine, RiUserSettingsFill } from 'react-icons/ri';
+import { useNavigate } from 'react-router-dom';
 
-import { ChangePasswordForm } from './form/ChangePasswordForm';
-import SignInForm from './form/SignInForm';
-import { signOut, useSession } from '~/core/auth';
+import { ChangePasswordForm } from '../auth/ChangePasswordForm';
+import SignInForm from '../auth/SignInForm';
+import { UserList } from '../dataset/DatasetMembers';
+import { UserCard } from './UserCard';
+import { signOut, useAuth, useAuthz } from '~/core/auth';
 
 // Styled like the sidebar navigation links:
 const LINK_CLASSNAME = 'btn btn-link link-dark text-decoration-none fw-light fs-3 p-0 with-icon';
 
 export const UserMenu: FC = () => {
-  const { notify } = useNotifications();
   const { openModal, closeModal } = useModal();
-  const { data, isPending } = useSession();
+  const user = useAuth();
+  const checks = useAuthz('lux');
+  const navigate = useNavigate();
 
-  const userLogo = useMemo(() => {
-    if (isPending) return <Loader />;
-    if (data && data.user) {
-      if (data.user.image) return <img src={data.user.image} className="avatar" alt="Avatar" />;
-      return <RiUserLine />;
-    }
-    return null;
-  }, [isPending, data]);
-
-  if (data === null)
+  if (!user)
     return (
       <button
         type="button"
@@ -43,20 +36,40 @@ export const UserMenu: FC = () => {
       </button>
     );
 
-  if (!data?.user) return null;
-
   return (
     <Tooltip className="tooltip user-menu" attachment={['top', 'left']} targetAttachment={['bottom', 'left']}>
-      <button type="button" className={LINK_CLASSNAME} title={data.user.name}>
-        {userLogo} {data.user.name}
+      <button type="button" className={LINK_CLASSNAME} title={user.name}>
+        <UserCard user={user} />
       </button>
       {({ closeTooltip }: { closeTooltip: () => void }) => (
         // The tooltip is rendered through a React portal, so clicks bubble up to the Tooltip's own onClick
         // (which toggles it back open). Stopping propagation here prevents that:
         <ul className="user-menu" onClick={(e) => e.stopPropagation()}>
+          {checks.canAdmin && (
+            <>
+              <li>
+                <button
+                  className="btn me-2"
+                  onClick={() => {
+                    closeTooltip();
+                    openModal(
+                      <Modal title="Manage users">
+                        <UserList datasetSlug="lux" />
+                      </Modal>,
+                    );
+                  }}
+                >
+                  <RiUserSettingsFill className="me-2" /> Manage users
+                </button>
+              </li>
+              <li>
+                <hr className="divider" />
+              </li>
+            </>
+          )}
           <li>
             <button
-              className="btn btn-primary me-2"
+              className="btn me-2"
               onClick={() => {
                 closeTooltip();
                 openModal(
@@ -75,7 +88,7 @@ export const UserMenu: FC = () => {
               onClick={async () => {
                 closeTooltip();
                 await signOut();
-                notify({ type: 'success', text: 'Successfully logged out' });
+                navigate('/', { replace: true });
               }}
               type="button"
             >

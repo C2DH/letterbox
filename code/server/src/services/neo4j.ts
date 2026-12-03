@@ -1,6 +1,6 @@
 import * as neo4j from 'neo4j-driver';
 import { getLogger } from '@ouestware/node-logger';
-import { isInteger, isNil } from 'lodash';
+import { isInteger, isNil, omit } from 'lodash';
 import Stream from 'ts-stream';
 import { singleton } from 'tsyringe';
 
@@ -49,9 +49,7 @@ export class Neo4j {
     params: Record<string, unknown>,
     field = 'result',
   ): Promise<Array<T>> {
-    // this.log.debug(
-    //   `Running query ${query} with params ${JSON.stringify(omit(params, ['password']), null, 2)}`,
-    // );
+    this.log.debug(`Running query ${query} with params ${JSON.stringify(omit(params, ['password']), null, 2)}`);
     let result: Array<T> = [];
 
     const shouldBatch = query.includes('$skip') && !params.skip && query.includes('$limit') && !params.limit;

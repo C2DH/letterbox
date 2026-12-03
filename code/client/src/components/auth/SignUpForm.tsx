@@ -5,8 +5,9 @@ import { omit } from 'lodash';
 import { type FC, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import * as authClient from '../../../core/auth';
-import { Input } from '../../Input';
+import * as authClient from '../../core/auth';
+import { Input } from '../Input';
+import { ErrorInline } from '../error';
 import SignInForm from './SignInForm';
 
 const SignUpForm: FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
@@ -44,7 +45,9 @@ const SignUpForm: FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
 
   return (
     <>
-      {message && message.type === 'error' && <p className="text-danger text-center">{message.content}</p>}
+      {message && message.type === 'error' && (
+        <ErrorInline className="my-3 p-1 bg-danger-subtle" message={message.content} />
+      )}
       {message?.type === 'success' ? (
         <>
           <p className="text-center">{message.content}</p>

@@ -20,7 +20,6 @@
 
 .tooltip {
   @extend .rounded-3;
-  @extend .p-2;
   background-color: var(--bs-tooltip-bg);
   color: var(--bs-tooltip-color);
   opacity: var(--bs-tooltip-opacity);
