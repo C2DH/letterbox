@@ -16,8 +16,10 @@ import { InCartButton } from './InCartButton';
 import { DeleteModal } from './modals/DeleteModal';
 import { MergeModal } from './modals/MergeModal';
 import { EditionActionsTooltip } from './tooltips';
+import { useAuthz } from '~/core/auth';
 
 export const EditionPanel: FC = () => {
+  const check = useAuthz();
   const { enabled, cart, toggle, removeFromCart } = useEditionContext();
   const { notify } = useNotifications();
   const cartSize = getCartSize(cart);
@@ -28,9 +30,7 @@ export const EditionPanel: FC = () => {
       ? stateToSearch({
           query: undefined,
           filters: mapValues(cart, (selectedItems) =>
-            selectedItems
-              ? { type: 'keywords' as const, values: selectedItems.map((v) => v.id) }
-              : undefined,
+            selectedItems ? { type: 'keywords' as const, values: selectedItems.map((v) => v.id) } : undefined,
           ),
         })
       : undefined;
@@ -38,10 +38,7 @@ export const EditionPanel: FC = () => {
 
   return (
     <section
-      className={classNames(
-        'd-flex flex-column h-100',
-        enabled ? 'justify-content-between' : 'justify-content-end',
-      )}
+      className={classNames('d-flex flex-column h-100', enabled ? 'justify-content-between' : 'justify-content-end')}
     >
       <div className="px-4 d-flex flex-row align-items-end mb-2 flex-shrink-0">
         <h3 className="fw-medium flex-grow-1 m-0 text-primary">
@@ -63,6 +60,7 @@ export const EditionPanel: FC = () => {
 
       {/* Cart */}
       {enabled &&
+        check.canWrite &&
         (cartSize ? (
           <section className="px-4 overflow-y-auto flex-shrink-0 flex-grow-1">
             {ITEM_TYPES.filter((type) => cart[type]?.length).map((type, i) => (
@@ -114,9 +112,7 @@ export const EditionPanel: FC = () => {
               openModal(
                 <DeleteModal
                   items={flatten(
-                    toPairs(cart).map(([type, items]) =>
-                      items.map((i) => ({ type: type as ItemType, ...i })),
-                    ),
+                    toPairs(cart).map(([type, items]) => items.map((i) => ({ type: type as ItemType, ...i }))),
                   )}
                   onSuccess={() => {
                     notify({
@@ -135,10 +131,7 @@ export const EditionPanel: FC = () => {
           </button>
           <Link
             to={searchMentionsURL}
-            className={cx(
-              'my-2 d-block w-100 btn-purple-300 text-start',
-              !params && 'pe-none opacity-75',
-            )}
+            className={cx('my-2 d-block w-100 btn-purple-300 text-start', !params && 'pe-none opacity-75')}
           >
             Explore messages for this selection
           </Link>

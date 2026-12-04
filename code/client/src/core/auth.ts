@@ -35,7 +35,7 @@ export function useAuth() {
   return user;
 }
 
-export function useAuthz(datasetSlug: string) {
+export function useAuthz(datasetSlug: string = 'lux') {
   const user = useAuth();
   const userDatasetRole = useMemo(() => {
     if (user && user.datasets && (user.datasets as Record<string, DatatsetRole>)[datasetSlug]) {

@@ -18,12 +18,14 @@ import { CompanyCard } from './CompanyCard';
 import { CountryCard } from './CountryCard';
 import { MessageCard } from './MessageCard';
 import { PersonCard } from './PersonCard';
+import { useAuthz } from '~/core/auth';
 
 export const ItemCard: FC<{
   itemType: ItemType;
   data: NodeItem;
   from?: { type: ItemType; id: string };
 }> = ({ itemType, data, from }) => {
+  const check = useAuthz();
   const { enabled } = useEditionContext();
 
   if (data.__typename !== ITEM_TYPE_LABELS[itemType])
@@ -52,7 +54,7 @@ export const ItemCard: FC<{
     <article className="card">
       <div className="card-body">
         {/* Edition UI for non-message items */}
-        {enabled && itemType !== 'message' && 'name' in data && (
+        {enabled && check.canWrite && itemType !== 'message' && 'name' in data && (
           <div className="d-flex align-items-center justify-content-end mb-2 w-100 gap-1">
             {/* cart action */}
             <InCartButton label={getItemName(data)} type={itemType} id={data.id} />

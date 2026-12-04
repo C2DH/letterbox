@@ -18,7 +18,6 @@ import { RiDownloadLine, RiFilterLine, RiFilterOffLine, RiShareBoxLine } from 'r
 import { Link } from 'react-router-dom';
 import AsyncSelect from 'react-select/async';
 import streamSaver from 'streamsaver';
-import { REACT_SELECT_BASE_PROPS } from '~/utils/react-select';
 
 import {
   APP_LANGUAGE,
@@ -37,6 +36,8 @@ import { EditionActionsTooltip } from '../edition/tooltips';
 import { ErrorInline } from '../error/index';
 import { ItemIcon } from '../items/ItemIcon';
 import { OperatorToggle } from './OperatorToggle';
+import { useAuthz } from '~/core/auth';
+import { REACT_SELECT_BASE_PROPS } from '~/utils/react-select';
 
 const HistogramRow: FC<
   {
@@ -49,6 +50,7 @@ const HistogramRow: FC<
     active?: boolean;
   } & ItemValue
 > = ({ itemType, selectedType, onClick, value, label, link, maxCount, count, index, Icon, active }) => {
+  const check = useAuthz();
   const { enabled } = useEditionContext();
 
   return (
@@ -93,7 +95,7 @@ const HistogramRow: FC<
 
       <div className="h-100 my-auto d-flex align-items-center  justify-content-center actions-container ">
         <div className="  d-flex flex-row justify-content-start  gap-1  ">
-          {enabled && itemType !== 'message' && (
+          {enabled && check.canWrite && itemType !== 'message' && (
             <>
               <InCartButton label={label || value} type={itemType} id={value} />
               <EditionActionsTooltip itemType={itemType} id={value} label={label || value} />

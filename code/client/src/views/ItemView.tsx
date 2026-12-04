@@ -30,6 +30,7 @@ import { NodeItem } from '../core/graphql';
 import { useLoadItemData } from '../hooks/useItem';
 import { useItemCounts } from '../hooks/useItemCounts';
 import { getMessageName } from '../utils/data';
+import { useAuthz } from '~/core/auth';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RelatedDefinition<T = any> = ListWithLoadMoreProps<T> & {
@@ -39,6 +40,7 @@ type RelatedDefinition<T = any> = ListWithLoadMoreProps<T> & {
 };
 
 export const ItemView: FC = () => {
+  const check = useAuthz();
   const { enabled } = useEditionContext();
   const { id, type: inputType } = useParams();
   const itemType = useMemo(() => {
@@ -50,8 +52,8 @@ export const ItemView: FC = () => {
   const { loadingStatus: countLoadingStatus, itemCounts } = useItemCounts(itemType, id || '');
 
   const editionEnabled = useMemo(() => {
-    return enabled && itemData && !itemData.deleted;
-  }, [enabled, itemData]);
+    return enabled && itemData && !itemData.deleted && check.canWrite;
+  }, [enabled, itemData, check.canWrite]);
 
   const relatedItems = useMemo(
     () =>
@@ -62,8 +64,7 @@ export const ItemView: FC = () => {
             .filter((iType) => (itemType === 'message' ? iType !== 'message' : true))
             .flatMap((type) => {
               const countKey = ITEM_TYPE_TO_COUNT_FIELD[type];
-              const total =
-                itemCounts !== null ? itemCounts[countKey as keyof typeof itemCounts] : undefined;
+              const total = itemCounts !== null ? itemCounts[countKey as keyof typeof itemCounts] : undefined;
 
               return [
                 {
@@ -71,9 +72,7 @@ export const ItemView: FC = () => {
                   title: (
                     <span className="fs-2">
                       <ItemIcon type={type} /> {ITEM_TYPE_LABELS_PLURAL[type]}{' '}
-                      {countLoadingStatus.type === 'loading' && (
-                        <Spinner className="spinner-border-sm" />
-                      )}
+                      {countLoadingStatus.type === 'loading' && <Spinner className="spinner-border-sm" />}
                       {!isNil(total) && `(${total})`}
                     </span>
                   ),
