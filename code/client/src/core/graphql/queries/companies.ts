@@ -9,6 +9,9 @@ export const getCompanyById = graphql(`
       tags
       verified
       deleted
+      history {
+        ...GraphEventFragment
+      }
     }
   }
 `);

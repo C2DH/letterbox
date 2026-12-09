@@ -32,7 +32,14 @@ type Query {
   """
   Search users
   """
-  listUsers(search: String, inDataset: String, notInDataset: String, offset: Int): [User!]!
+  listUsers(
+    search: String
+    userIds: [String!]
+    inDataset: String
+    notInDataset: String
+    offset: Int
+    size: Int
+  ): [User!]!
 }
 
 type Mutation {

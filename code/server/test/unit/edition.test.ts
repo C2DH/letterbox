@@ -1,24 +1,27 @@
 import { sum, values } from 'lodash';
-import { afterEach } from 'node:test';
 import { v4 as uuid } from 'uuid';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
 import { Services } from '../../src/services';
 import { DatasetEdition } from '../../src/services/dataset/edition';
-import type { DataMessage, ItemType } from '../../src/types';
+import type { DataMessage, ItemType, UserDto } from '../../src/types';
 import {
   checkMessage,
   cleanTestDataset,
+  createUser,
   getItemData,
   initElastic,
   initTestWithRandomDataset,
 } from '../helpers/dataset';
 
+let user: UserDto;
+
 beforeAll(async () => {
   await initElastic();
+  user = await createUser();
 });
 
-afterEach(async () => {
+beforeEach(async () => {
   await cleanTestDataset();
 });
 
@@ -40,7 +43,7 @@ describe('Dataset edition', () => {
 
       // Do the rename
       // ~~~~~~~~~~~~~~~~~~~~~~
-      await edition.renameNode('company', company.id, newName);
+      await edition.renameNode(user.id, 'company', company.id, newName);
 
       // Check that the name has changed
       // ~~~~~~~~~~~~~~~~~~~~~~
@@ -51,11 +54,11 @@ describe('Dataset edition', () => {
     test('Should fail on "Message" node', async () => {
       const messages = await initTestWithRandomDataset(1);
       const message = messages[0];
-      await expect(edition.renameNode('message', message.id, '')).rejects.toThrowError();
+      await expect(edition.renameNode(user.id, 'message', message.id, '')).rejects.toThrowError();
     });
 
     test('Should fail with not found node', async () => {
-      await expect(edition.renameNode('company', uuid(), '')).rejects.toThrowError();
+      await expect(edition.renameNode(user.id, 'company', uuid(), '')).rejects.toThrowError();
     });
   });
 
@@ -69,7 +72,7 @@ describe('Dataset edition', () => {
 
       // Do the change
       // ~~~~~~~~~~~~~~~~~~~~~~
-      const { id } = await edition.changeNodeType('company', company.id, 'person');
+      const { id } = await edition.changeNodeType(user.id, 'company', company.id, 'person');
 
       // Check the node has been changed
       // ~~~~~~~~~~~~~~~~~~~~~~
@@ -81,11 +84,11 @@ describe('Dataset edition', () => {
     test('Should fail on "Message" node', async () => {
       const messages = await initTestWithRandomDataset(1);
       const message = messages[0];
-      await expect(edition.changeNodeType('message', message.id, 'person')).rejects.toThrowError();
+      await expect(edition.changeNodeType(user.id, 'message', message.id, 'person')).rejects.toThrowError();
     });
 
     test('Should fail with not found node', async () => {
-      await expect(edition.changeNodeType('company', uuid(), 'person')).rejects.toThrowError();
+      await expect(edition.changeNodeType(user.id, 'company', uuid(), 'person')).rejects.toThrowError();
     });
   });
 
@@ -100,7 +103,7 @@ describe('Dataset edition', () => {
 
       // Do the node create
       // ~~~~~~~~~~~~~~~~~~~~~~
-      const node = await edition.createNode(message.id, 'person', name);
+      const node = await edition.createNode(user.id, message.id, 'person', name);
 
       // Check the created node
       // ~~~~~~~~~~~~~~~~~~~~~~
@@ -119,11 +122,11 @@ describe('Dataset edition', () => {
     test('Should fail on "Message" node', async () => {
       const messages = await initTestWithRandomDataset(1);
       const message = messages[0];
-      await expect(edition.createNode(message.id, 'message', '')).rejects.toThrowError();
+      await expect(edition.createNode(user.id, message.id, 'message', '')).rejects.toThrowError();
     });
 
     test('Should fail with not found message', async () => {
-      await expect(edition.createNode(`${Date.now()}`, 'person', '')).rejects.toThrowError();
+      await expect(edition.createNode(user.id, `${Date.now()}`, 'person', '')).rejects.toThrowError();
     });
   });
 
@@ -137,7 +140,7 @@ describe('Dataset edition', () => {
 
       // Do the delete
       // ~~~~~~~~~~~~~~~~~~~~~~
-      await edition.deleteNode('company', message.raw_company.id);
+      await edition.deleteNode(user.id, 'company', message.raw_company.id);
 
       // Checks
       // ~~~~~~~~~~~~~~~~~~~~~~
@@ -155,11 +158,11 @@ describe('Dataset edition', () => {
     test('Should fail on "Message" node', async () => {
       const messages = await initTestWithRandomDataset(1);
       const message = messages[0];
-      await expect(edition.deleteNode('message', message.id)).rejects.toThrowError();
+      await expect(edition.deleteNode(user.id, 'message', message.id)).rejects.toThrowError();
     });
 
     test('Should fail with not found node', async () => {
-      await expect(edition.deleteNode('company', `${Date.now()}`)).rejects.toThrowError();
+      await expect(edition.deleteNode(user.id, 'company', `${Date.now()}`)).rejects.toThrowError();
     });
   });
 
@@ -176,6 +179,7 @@ describe('Dataset edition', () => {
       // Do the merge
       // ~~~~~~~~~~~~~~~~~~~~~~
       const { id } = await edition.mergeNodes(
+        user.id,
         people.map((p) => ({ type: 'person', id: p.id })),
         'person',
         nodeName,
@@ -214,6 +218,7 @@ describe('Dataset edition', () => {
 
       await expect(
         edition.mergeNodes(
+          user.id,
           [...people.map((p) => ({ type: 'person' as ItemType, id: p.id })), { type: 'person' as ItemType, id: '404' }],
           'person',
           nodeName,
@@ -234,7 +239,7 @@ describe('Dataset edition', () => {
 
       // Do the split
       // ~~~~~~~~~~~~~~~~~~~~~~
-      const data = await edition.splitNode('person', person.id, names);
+      const data = await edition.splitNode(user.id, 'person', person.id, names);
 
       // Check created nodes
       // ~~~~~~~~~~~~~~~~~~~~~~

@@ -2,7 +2,7 @@ import { Facet } from '@ouestware/facets';
 import { ValueWithCount } from '@ouestware/facets-client';
 import { keyBy, without } from 'lodash';
 import type { IconType } from 'react-icons';
-import { RiArticleLine, RiBuildingLine, RiFlagLine, RiMapPin2Line, RiUser2Line } from 'react-icons/ri';
+import { RiArticleLine, RiBuildingLine, RiFlagLine, RiHistoryFill, RiMapPin2Line, RiUser2Line } from 'react-icons/ri';
 
 import { DataItemType } from './graphql';
 
@@ -20,6 +20,7 @@ export const AddressIcon = RiMapPin2Line;
 export const CountryIcon = RiFlagLine;
 export const PersonIcon = RiUser2Line;
 export const MessageIcon = RiArticleLine;
+export const HistoryIcon = RiHistoryFill;
 
 export const ITEM_TYPE_ICONS: Record<ItemType, IconType> = {
   company: CompanyIcon,
@@ -35,6 +36,14 @@ export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
   country: 'Country',
   person: 'Person',
   message: 'Message',
+};
+
+export const LABEL_ITEM_TYPE: Record<string, ItemType> = {
+  Company: 'company',
+  Address: 'address',
+  Country: 'country',
+  Person: 'person',
+  Message: 'message',
 };
 
 export const ITEM_TYPES_AFFINITIES: Record<ItemType, Set<ItemType>> = {

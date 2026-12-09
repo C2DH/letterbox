@@ -2,7 +2,7 @@ import Boom from '@hapi/boom';
 import { getLogger } from '@ouestware/node-logger';
 import { betterAuth } from 'better-auth';
 import { toNodeHandler } from 'better-auth/node';
-import { admin } from 'better-auth/plugins';
+import { admin, testUtils } from 'better-auth/plugins';
 import { Request } from 'express';
 import { inject, singleton } from 'tsyringe';
 
@@ -31,7 +31,7 @@ export class Auth {
     @inject(Neo4j) public neo4j: Neo4j,
     @inject(Mailer) public mailer: Mailer,
   ) {
-    this.log.info('Auth intialization');
+    this.log.info('Auth intialization', config.server);
     this.betterAuth = betterAuth({
       secret: config.server.secret,
       baseURL: config.server.baseUrl,
@@ -58,7 +58,7 @@ export class Auth {
           await this.mailer.userConfirmation(user, url);
         },
       },
-      plugins: [admin({ defaultRole: 'user' })],
+      plugins: [admin({ defaultRole: 'user' }), ...(process.env.NODE_ENV === 'test' ? [testUtils()] : [])],
     });
   }
 
@@ -108,14 +108,17 @@ export class Auth {
    */
   async listUser(params: {
     searchValue?: string;
+    userIds?: string[];
     inDataset?: string;
     notInDataset?: string;
     offset?: number;
+    size?: number;
   }): Promise<UserDto[]> {
     // Building the where clause
     const wheres = [];
     if (params.searchValue)
       wheres.push('(lower(u.name) CONTAINS lower($searchValue) OR lower(u.email) CONTAINS lower($searchValue))');
+    if (params.userIds && params.userIds.length) wheres.push('u.id IN $userIds');
     if (params.inDataset) wheres.push('exists((u)-[:HAS_ACCESS]->(:Dataset {slug: $inDataset}))');
     if (params.notInDataset) wheres.push('NOT exists((u)-[:HAS_ACCESS]->(:Dataset {slug: $notInDataset}))');
 
@@ -128,9 +131,10 @@ export class Auth {
        RETURN  u { .*, datasets:  apoc.map.fromPairs([(u)-[r:HAS_ACCESS]->(d:Dataset) | [d.slug, r.role]])} AS result
        ORDER BY lower(u.name) ASC
        SKIP $offset 
-       LIMIT 50`,
+       LIMIT $size`,
       {
         offset: 0,
+        size: 50,
         ...params,
       },
     );

@@ -177,14 +177,15 @@ export class Neo4j {
    * Reset the database by deleting all nodes and relationships in a batch of size 'batchSize' (default 100).
    * This function is usefull for testing purpose and to clear the DB.
    */
-  async resetDatabase(batchSize = 100): Promise<void> {
+  async resetDatabase(labelsToKeep: string[] = [], batchSize = 100): Promise<void> {
     const session = this.getWriteSession();
     try {
       await session.run(
         ` CALL apoc.periodic.commit(
-            "MATCH (n) WITH n LIMIT $limit DETACH DELETE n RETURN count(*)",
-            {limit: ${batchSize}}
+            "MATCH (n) ${labelsToKeep.length > 0 ? 'WHERE NOT any(label IN labels(n) WHERE label IN $labelsToKeep)' : ''} WITH n LIMIT $limit DETACH DELETE n RETURN count(*)",
+            {limit: ${batchSize} }
           )`,
+        { labelsToKeep },
       );
     } finally {
       await session.close();

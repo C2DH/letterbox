@@ -2,7 +2,7 @@ import * as neo4j from 'neo4j-driver';
 import Boom from '@hapi/boom';
 import { parallelize } from '@ouestware/async';
 import { getLogger } from '@ouestware/node-logger';
-import { flatten, isNil, uniq } from 'lodash';
+import { flatten, uniq } from 'lodash';
 import type { Transaction } from 'neo4j-driver';
 import { inject, singleton } from 'tsyringe';
 import { v4 as uuid } from 'uuid';
@@ -10,6 +10,7 @@ import { v4 as uuid } from 'uuid';
 import config from '../../config';
 import { NodeItem } from '../../graphql/dataset/types';
 import {
+  GraphEvent,
   ImportReport,
   type ItemType,
   Neo4jLabels,
@@ -40,7 +41,9 @@ export class DatasetEdition {
    *
    * @returns the created node definition
    */
-  async createNode(messageId: string, type: ItemType, name: string): Promise<NodeItemDefinition> {
+  async createNode(userId: string, messageId: string, type: ItemType, name: string): Promise<NodeItemDefinition> {
+    this.log.debug('Create node', { type, messageId, name, userId });
+
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Cannot create node of type message`);
     await this.checkItemExists('message', messageId);
@@ -59,7 +62,18 @@ export class DatasetEdition {
         { messageId, id: nodeId, name },
       );
       if (!result) throw Boom.notFound(`Failed to create ${type}: message ${messageId} not found`);
+      // Mark messages to reindexe
       await this.markMessagesForReIndexing(tx, [messageId]);
+      // saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'createNode',
+        messageId,
+        nodeId,
+        nodeType: type,
+      });
       await tx.commit();
       return { type, id: nodeId };
     } catch (e) {
@@ -75,7 +89,9 @@ export class DatasetEdition {
    * Attached a node of type `type` with name `name`,
    * linked to the message with id `messageId`.
    */
-  async linkNode(messageId: string, type: ItemType, id: string): Promise<void> {
+  async linkNode(userId: string, messageId: string, type: ItemType, id: string): Promise<void> {
+    this.log.debug('Link node', { type, messageId, id, userId });
+
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Cannot link a node of type message`);
     await this.checkItemExists('message', messageId);
@@ -85,7 +101,7 @@ export class DatasetEdition {
     const tx = session.beginTransaction();
     try {
       // Link nodes
-      const result = await this.neo4j.getTxFirstResultQuery<number>(
+      const result = await this.neo4j.getTxFirstResultQuery<string>(
         tx,
         ` MATCH (m:Message {id: $messageId}) 
           MATCH (n:${Neo4jLabels[type]} {id: $id}) 
@@ -93,11 +109,23 @@ export class DatasetEdition {
             ON CREATE SET 
               r.created = datetime(), 
               r.updated = datetime()
-          RETURN 1 as result`,
+          RETURN n.name as result`,
         { messageId, id },
       );
       if (!result) throw Boom.notFound(`Failed to create ${type}: message ${messageId} not found`);
+
+      // Mark messages to reindexe
       await this.markMessagesForReIndexing(tx, [messageId]);
+      // saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'linkNode',
+        messageId,
+        nodeId: id,
+        nodeType: type,
+      });
       await tx.commit();
     } catch (e) {
       await tx.rollback();
@@ -111,7 +139,9 @@ export class DatasetEdition {
   /**
    * Rename a node of type `type` with id `id`.
    */
-  async renameNode(type: ItemType, id: string, name: string): Promise<void> {
+  async renameNode(userId: string, type: ItemType, id: string, name: string): Promise<void> {
+    this.log.debug('Rename node', { type, name, id, userId });
+
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Cannot change type of a message`);
     await this.checkItemExists(type, id);
@@ -120,17 +150,33 @@ export class DatasetEdition {
     const tx = session.beginTransaction();
     try {
       // Rename the node
-      const result = await this.neo4j.getTxFirstResultQuery<string[]>(
+      const result = await this.neo4j.getTxFirstResultQuery<{ prevValue: string; impacted: string[] }>(
         tx,
         ` MATCH (n:${Neo4jLabels[type]} { id: $id })
+          WITH n.name as prevValue, n
           SET n.name = $name,
             n.updated = datetime()
-          WITH n
+          WITH prevValue, n
             MATCH (n)<-[rm:CONTAINS]-(msg:Message) WHERE NOT coalesce(rm.deleted, false) 
-            RETURN collect(distinct msg.id) AS result`,
+            WITH prevValue, collect(distinct msg.id) as impacted
+            RETURN { prevValue: prevValue, impacted: impacted } AS result`,
         { id, name },
       );
-      if (result) await this.markMessagesForReIndexing(tx, result);
+      if (!result) throw Boom.notFound(`Failed to rename ${id}: not linked to a message (how it's possible?)`);
+
+      // Mark messages to reindexe
+      await this.markMessagesForReIndexing(tx, result.impacted);
+      // Saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'renameNode',
+        nodeType: type,
+        nodeId: id,
+        prevValue: result.prevValue,
+        nextValue: name,
+      });
       await tx.commit();
       await this.updateNodesInMainIndex([{ type, id }]);
     } catch (e) {
@@ -145,8 +191,8 @@ export class DatasetEdition {
   /**
    * Change the type of a node
    */
-  async changeNodeType(type: ItemType, id: string, newType: ItemType): Promise<NodeItemDefinition> {
-    this.log.debug('Changing node type', { type, id, newType });
+  async changeNodeType(userId: string, type: ItemType, id: string, newType: ItemType): Promise<NodeItemDefinition> {
+    this.log.debug('Changing node type', { type, id, newType, userId });
 
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Cannot change type of a message node`);
@@ -185,7 +231,18 @@ export class DatasetEdition {
       );
 
       // Delete the current node: this action will flag all impacted messages
-      await this.deleteNode(type, id, tx);
+      await this.deleteNode(userId, type, id, tx);
+      // Saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'changeNodeType',
+        nodeId: id,
+        prevNodeType: type,
+        nextNodeId: newNode.id,
+        nextNodeType: newType,
+      });
 
       // Commit
       await tx.commit();
@@ -207,8 +264,8 @@ export class DatasetEdition {
   /**
    * Unlink a node from a message.
    */
-  async unlinkNode(type: ItemType, id: string, messageId: string): Promise<void> {
-    this.log.debug('Unlik  node from message', { type, id, messageId });
+  async unlinkNode(userId: string, type: ItemType, id: string, messageId: string): Promise<void> {
+    this.log.debug('Unlik  node from message', { type, id, messageId, userId });
 
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Deleting a message node is not allowed`);
@@ -227,7 +284,18 @@ export class DatasetEdition {
           RETURN 1 as result`,
         { id, messageId },
       );
+      // Mark messages to reindexe
       await this.markMessagesForReIndexing(tx, [messageId]);
+      // Saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'unlinkNode',
+        messageId,
+        nodeId: id,
+        nodeType: type,
+      });
       await tx.commit();
       await this.updateNodesInMainIndex([
         { type, id },
@@ -245,8 +313,8 @@ export class DatasetEdition {
   /**
    * Delete a node.
    */
-  async deleteNode(type: ItemType, id: string, tx?: Transaction): Promise<void> {
-    this.log.debug('Deleting node', { type, id });
+  async deleteNode(userId: string, type: ItemType, id: string, tx?: Transaction): Promise<void> {
+    this.log.debug('Deleting node', { type, id, userId });
 
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Deleting a message node is not allowed`);
@@ -271,7 +339,17 @@ export class DatasetEdition {
     try {
       const result = await this.neo4j.getTxFirstResultQuery<string[]>(currentTx, query, { id });
       if (result) await this.markMessagesForReIndexing(currentTx, result);
+
       if (!tx) {
+        // Saving graph event
+        await this.createGraphEvent(currentTx, {
+          id: uuid(),
+          date: new Date(),
+          userId,
+          type: 'deleteNode',
+          nodeId: id,
+          nodeType: type,
+        });
         await currentTx.commit();
         await this.updateNodesInMainIndex([{ type, id }]);
       }
@@ -288,11 +366,12 @@ export class DatasetEdition {
    * Merge nodes into one.
    */
   async mergeNodes(
+    userId: string,
     nodes: Array<{ type: ItemType; id: string }>,
     targetType: ItemType,
     targetName: string,
   ): Promise<NodeItemDefinition> {
-    this.log.debug('Merge nodes', { nodes, targetType, targetName });
+    this.log.debug('Merge nodes', { nodes, targetType, targetName, userId });
 
     // Some checks
     if (nodes.some((n) => n.type === 'message')) throw Boom.badRequest(`Merging message node is not allowed`);
@@ -306,29 +385,13 @@ export class DatasetEdition {
           // Check that the node exists and get its graph fingerprint
           const data = await this.getItemGraphFingerprint(tx, nodeDef.type, nodeDef.id);
           // delete the node: this action will flag all impacted items
-          await this.deleteNode(nodeDef.type, nodeDef.id, tx);
+          await this.deleteNode(userId, nodeDef.type, nodeDef.id, tx);
           return data;
         }),
       );
 
       // Create the target node
       const targetId = uuid();
-      this.log.debug(
-        ` CREATE (n:${Neo4jLabels[targetType]} { 
-            id: $id, 
-            name: $name, 
-            otherNames: $otherNames, 
-            created: datetime(), 
-            updated: datetime() 
-          }) 
-          SET n:${Neo4jLabelsPendingModificationsLabels.ToReIndexFlag}
-          RETURN elementId(n) AS result`,
-        {
-          id: targetId,
-          name: targetName,
-          otherNames: uniq(flatten(mergeData.map((n) => n.otherNames || [].filter((n) => !isNil(n))))),
-        },
-      );
       const targetElementId = await this.neo4j.getTxFirstResultQuery<string>(
         tx,
         ` CREATE (n:${Neo4jLabels[targetType]}:${Neo4jLabelsPendingModificationsLabels.ToReIndexFlag} { 
@@ -368,6 +431,17 @@ export class DatasetEdition {
       );
       this.log.debug(`Links created`);
 
+      // saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'mergeNodes',
+        sourceNodes: nodes,
+        targetNodeId: targetId!,
+        targetNodeType: targetType,
+      });
+
       await tx.commit();
       await this.updateNodesInMainIndex([...nodes, { type: targetType, id: targetId }]);
 
@@ -385,8 +459,13 @@ export class DatasetEdition {
   /**
    * Split a node in multiples
    */
-  async splitNode(type: ItemType, id: string, newNames: string[]): Promise<{ nodes: NodeItemDefinition[] }> {
-    this.log.debug('Split node', { type, id, newNames });
+  async splitNode(
+    userId: string,
+    type: ItemType,
+    id: string,
+    newNames: string[],
+  ): Promise<{ nodes: NodeItemDefinition[] }> {
+    this.log.debug('Split node', { type, id, newNames, userId });
 
     // Some checks
     if (type === 'message') throw Boom.badRequest(`Splitting a message node is not allowed`);
@@ -424,7 +503,18 @@ export class DatasetEdition {
       );
 
       // Delete the current node: this action will flag all impacted messages
-      await this.deleteNode(type, id, tx);
+      await this.deleteNode(userId, type, id, tx);
+
+      // saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'splitNodes',
+        sourceNodeId: id,
+        sourceNodeType: type,
+        targetNodes: newNodes.map((n) => ({ id: n.id, type })),
+      });
 
       // Commit
       await tx.commit();
@@ -749,5 +839,126 @@ export class DatasetEdition {
     );
     if (!data) throw Boom.notFound(`Node ${Neo4jLabels[type]} with id ${id} not found`);
     return data;
+  }
+
+  private async createGraphEvent(tx: Transaction, event: GraphEvent): Promise<void> {
+    this.log.debug(`Graph event`, event);
+    let query = '';
+    switch (event.type) {
+      case 'createNode':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
+          MATCH (msg:Message { id: $event.messageId})
+          CREATE (event:GraphEvent:GraphEventCreateNode)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+          CREATE (event)-[:AFFECTED]-> (msg)
+        `;
+        break;
+      case 'changeNodeType':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (from:${Neo4jLabels[event.prevNodeType]} { id: $event.nodeId })
+          MATCH (to:${Neo4jLabels[event.nextNodeType]} { id: $event.nextNodeId })
+          CREATE (event:GraphEvent:GraphEventChangeNodeType)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (from)
+          CREATE (event)-[:AFFECTED]-> (to)
+        `;
+        break;
+      case 'renameNode':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
+          CREATE (event:GraphEvent:GraphEventRenameNode)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+        `;
+        break;
+      case 'deleteNode':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
+          CREATE (event:GraphEvent:GraphEventDeleteNode)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+        `;
+        break;
+      case 'linkNode':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
+          MATCH (msg:Message { id: $event.messageId})
+          CREATE (event:GraphEvent:GraphEventLinkNode)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+          CREATE (event)-[:AFFECTED]-> (msg)
+        `;
+        break;
+      case 'unlinkNode':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
+          MATCH (msg:Message { id: $event.messageId})
+          CREATE (event:GraphEvent:GraphEventUnlinkNode)
+            SET event += $event
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+          CREATE (event)-[:AFFECTED]-> (msg)
+        `;
+        break;
+      case 'mergeNodes':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.targetNodeType]} { id: $event.targetNodeId })
+          CREATE (event:GraphEvent:GraphEventMergeNodes)
+            SET event += {
+              id: $event.id,
+              date: $event.date,
+              userId: $event.userId,
+              type: $event.type,
+              targetNodeId: $event.targetNodeId,
+              targetNodeType: $event.targetNodeType,
+              sourceNodes: [n IN $event.sourceNodes | n.type + "@" + n.id]
+            }
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+          WITH event
+            UNWIND $event.sourceNodes as sourceNode
+              MATCH (source) WHERE source.id = sourceNode.id AND $neo4jLabels[sourceNode.type] in labels(source)
+              CREATE (event)-[:AFFECTED]->(source)
+        `;
+        break;
+      case 'splitNodes':
+        query = `
+          MATCH (u:User { id: $event.userId })
+          MATCH (node:${Neo4jLabels[event.sourceNodeType]} { id: $event.sourceNodeId })
+          CREATE (event:GraphEvent:GraphEventSplitNodes)
+            SET event += {
+              id: $event.id,
+              date: $event.date,
+              userId: $event.userId,
+              type: $event.type,
+              sourceNodeId: $event.sourceNodeId,
+              sourceNodeType: $event.sourceNodeType,
+              targetNodes: [n IN $event.targetNodes | n.type + "@" + n.id]
+            }
+          CREATE (event)-[:BY_USER]-> (u)
+          CREATE (event)-[:AFFECTED]-> (node)
+          WITH event
+            UNWIND $event.targetNodes as targetNode
+              MATCH (target) WHERE target.id = targetNode.id AND $neo4jLabels[targetNode.type] in labels(target)
+              CREATE (event)-[:AFFECTED]->(target)
+        `;
+        break;
+    }
+
+    await this.neo4j.getTxFirstResultQuery(tx, query, { event, neo4jLabels: Neo4jLabels });
   }
 }

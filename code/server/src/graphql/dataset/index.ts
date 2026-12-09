@@ -23,12 +23,17 @@ import { UserDto } from '~/types';
 
 export type GraphqlDatasetContext = GraphqlCoreContext & { user: UserDto; datasetSlug: string };
 
+const constraints = ['CREATE CONSTRAINT GraphEvent_id_unique IF NOT EXISTS FOR (n:GraphEvent) REQUIRE n.id IS UNIQUE'];
+
 export async function initDatasetGraphql(app: Express, httpServer: Server, datasetSlug: string): Promise<void> {
   const neo4j = Services.get(Neo4j);
   const log = getLogger(`GraphQl-${datasetSlug}`);
   const auth = Services.get(Auth);
 
   log.info('Init Dataset GraphQl server', datasetSlug);
+  for (const query of constraints) {
+    await neo4j.getFirstResultQuery(query, {});
+  }
 
   log.debug('Create Neo4j GraphQl schema');
   const neoSchema = new Neo4jGraphQL({ typeDefs, resolvers, driver: neo4j.driver, debug: false, validate: true });

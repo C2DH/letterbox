@@ -166,6 +166,8 @@ type Address @node @query(read: true, aggregate: false) @mutation(operations: []
       LIMIT $limit
       """
     )
+
+  history: [GraphEvent!]! @relationship(type: "AFFECTED", direction: IN)
 }
 
 #
@@ -332,6 +334,8 @@ type Company @node {
       ORDER BY result ASC
       """
     )
+
+  history: [GraphEvent!]! @relationship(type: "AFFECTED", direction: IN)
 }
 
 #
@@ -483,6 +487,8 @@ type Country @node @query(read: true, aggregate: false) @mutation(operations: []
       LIMIT $limit
       """
     )
+
+  history: [GraphEvent!]! @relationship(type: "AFFECTED", direction: IN)
 }
 
 #
@@ -609,6 +615,8 @@ type Message @node @query(read: true, aggregate: false) @mutation(operations: []
       LIMIT $limit
       """
     )
+
+  history: [GraphEvent!]! @relationship(type: "AFFECTED", direction: IN)
 }
 
 #
@@ -763,6 +771,8 @@ type Person @node @query(read: true, aggregate: false) @mutation(operations: [])
       LIMIT $limit
       """
     )
+
+  history: [GraphEvent!]! @relationship(type: "AFFECTED", direction: IN)
 }
 
 #
@@ -927,6 +937,172 @@ type CountResult {
   byYear: [YearCountResult]
 }
 
+#
+# History
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+type GraphEventCreateNode
+  @node(labels: ["GraphEvent", "GraphEventCreateNode"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+  message: Message @relationship(type: "AFFECTED", direction: OUT)
+}
+
+type GraphEventLinkNode
+  @node(labels: ["GraphEvent", "GraphEventLinkNode"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+  message: Message @relationship(type: "AFFECTED", direction: OUT)
+}
+
+type GraphEventRenameNode
+  @node(labels: ["GraphEvent", "GraphEventRenameNode"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+  prevValue: String
+  nextValue: String
+}
+
+type GraphEventChangeNodeType
+  @node(labels: ["GraphEvent", "GraphEventChangeNodeType"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  prevNode: NodeItem
+    @cypher(
+      columnName: "result"
+      statement: """
+      MATCH (this)-[:AFFECTED]->(node) WHERE node.id = this.nodeId
+      RETURN node AS result
+      """
+    )
+  nextNode: NodeItem
+    @cypher(
+      columnName: "result"
+      statement: """
+      MATCH (this)-[:AFFECTED]->(node) WHERE node.id = this.nextNodeId
+      RETURN node AS result
+      """
+    )
+  prevNodeType: DataItemType!
+  nextNodeType: DataItemType!
+  nextNodeId: ID!
+}
+
+type GraphEventUnlinkNode
+  @node(labels: ["GraphEvent", "GraphEventUnlinkNode"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+  message: Message @relationship(type: "AFFECTED", direction: OUT)
+}
+
+type GraphEventDeleteNode
+  @node(labels: ["GraphEvent", "GraphEventDeleteNode"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+}
+
+type GraphEventMergeNodes
+  @node(labels: ["GraphEvent", "GraphEventMergeNodes"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  sourceNodes: [NodeItem!]!
+    @cypher(
+      columnName: "result"
+      statement: """
+      UNWIND this.sourceNodes AS ref
+      WITH this, ref, split(ref, "@")[0] AS nodeType
+      MATCH (this)-[:AFFECTED]->(node)
+      WHERE node.id = substring(ref, size(nodeType) + 1)
+        AND any(label IN labels(node) WHERE toLower(label) = nodeType)
+      RETURN DISTINCT node AS result
+      """
+    )
+  targetNode: NodeItem
+    @cypher(
+      columnName: "result"
+      statement: """
+      MATCH (this)-[:AFFECTED]->(node)
+      WHERE node.id = this.targetNodeId
+        AND any(label IN labels(node) WHERE toLower(label) = this.targetNodeType)
+      RETURN DISTINCT node AS result
+      """
+    )
+}
+
+type GraphEventSplitNodes
+  @node(labels: ["GraphEvent", "GraphEventSplitNodes"])
+  @query(read: false, aggregate: false)
+  @mutation(operations: [])
+  @subscription(events: []) {
+  id: ID!
+  date: DateTime!
+  userId: String!
+  sourceNode: NodeItem
+    @cypher(
+      columnName: "result"
+      statement: """
+      MATCH (this)-[:AFFECTED]->(node)
+      WHERE node.id = this.sourceNodeId
+        AND any(label IN labels(node) WHERE toLower(label) = this.sourceNodeType)
+      RETURN DISTINCT node AS result
+      """
+    )
+  targetNodes: [NodeItem!]!
+    @cypher(
+      columnName: "result"
+      statement: """
+      UNWIND this.targetNodes AS ref
+      WITH this, ref, split(ref, "@")[0] AS nodeType
+      MATCH (this)-[:AFFECTED]->(node)
+      WHERE node.id = substring(ref, size(nodeType) + 1)
+        AND any(label IN labels(node) WHERE toLower(label) = nodeType)
+      RETURN DISTINCT node AS result
+      """
+    )
+}
+
+union GraphEvent =
+  | GraphEventCreateNode
+  | GraphEventLinkNode
+  | GraphEventRenameNode
+  | GraphEventChangeNodeType
+  | GraphEventUnlinkNode
+  | GraphEventDeleteNode
+  | GraphEventMergeNodes
+  | GraphEventSplitNodes
+
 # QUERIES
 
 type Query {
@@ -957,6 +1133,11 @@ type Query {
     filters: SearchFilters!
     size: Int
   ): AggregateResults!
+
+  #
+  # History
+  # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  getHistory(type: DataItemType!, id: ID): [GraphEvent!]!
 
   #
   # Pending modifications

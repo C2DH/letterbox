@@ -58,6 +58,8 @@ export type QueryListUsersArgs = {
   notInDataset?: InputMaybe<Scalars['String']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
+  size?: InputMaybe<Scalars['Int']['input']>;
+  userIds?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type User = {

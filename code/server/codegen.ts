@@ -19,12 +19,12 @@ const config: CodegenConfig = {
       },
     },
     './src/graphql/dataset/types.ts': {
-      schema: './src/graphql/dataset/schema.graphql',
+      schema: ['./src/graphql/neo4j-scalar.graphql', './src/graphql/dataset/schema.graphql'],
       plugins: ['typescript', 'typescript-resolvers'],
       config: {
         defaultScalarType: 'unknown',
         maybeValue: 'T | null',
-        strictScalars: true,
+        strictScalars: false,
         useIndexSignature: false,
       },
     },

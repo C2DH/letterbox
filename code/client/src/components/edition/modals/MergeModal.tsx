@@ -4,7 +4,6 @@ import { flatten, reverse, sortBy, sum, toPairs } from 'lodash';
 import { FC, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
-import { ItemIcon } from '~/components/items/ItemIcon';
 
 import { ItemType } from '../../../core/consts';
 import { ItemCart, useEditionContext } from '../../../core/edition';
@@ -14,6 +13,7 @@ import type { AsyncStatus } from '../../../types';
 import { getErrorData } from '../../../utils/error';
 import { Collapsable } from '../../Collapsable';
 import { EditionIcons } from '../EditionIcons';
+import { ItemIcon } from '~/components/items/ItemIcon';
 
 interface MergeModalProps {
   itemsByType: ItemCart;
@@ -31,15 +31,13 @@ export const MergeModal: FC<MergeModalProps> = ({ itemsByType }) => {
   const [status, setStatus] = useState<AsyncStatus>({ type: 'idle' });
 
   const largestType = reverse(sortBy(toPairs(itemsByType), ([_, values]) => values.length))[0];
-  const [mergePayload, setMergePayload] = useState<Partial<{ type: MergeableTypes; name: string }>>(
-    { type: largestType[0] as MergeableTypes, name: largestType[1][0].label },
-  );
+  const [mergePayload, setMergePayload] = useState<Partial<{ type: MergeableTypes; name: string }>>({
+    type: largestType[0] as MergeableTypes,
+    name: largestType[1][0].label,
+  });
 
   return (
-    <Modal
-      title={<h2 className="with-icon">{<EditionIcons.merge />} Merging</h2>}
-      withCloseButton={status.type !== 'loading'}
-    >
+    <Modal title={<>{<EditionIcons.merge />} Merging</>} withCloseButton={status.type !== 'loading'}>
       <form
         id="mergeItemsForm"
         onSubmit={async (e) => {
@@ -61,8 +59,7 @@ export const MergeModal: FC<MergeModalProps> = ({ itemsByType }) => {
                 //TODO: remove items from cart
                 for (const _type in itemsByType) {
                   const type = _type as MergeableTypes;
-                  if (itemsByType[type])
-                    itemsByType[type].forEach((item) => removeFromCart({ type, id: item.id }));
+                  if (itemsByType[type]) itemsByType[type].forEach((item) => removeFromCart({ type, id: item.id }));
                 }
               }
               closeModal();
@@ -78,13 +75,11 @@ export const MergeModal: FC<MergeModalProps> = ({ itemsByType }) => {
         }}
       >
         {/* Displaying error message if needed*/}
-        {status.type === 'error' && (
-          <p className="text-danger text-center my-3">{status.message}</p>
-        )}
+        {status.type === 'error' && <p className="text-danger text-center my-3">{status.message}</p>}
 
         <p className="mb-2">
-          You are about to merge {sum(toPairs(itemsByType).map(([_, items]) => items.length))}{' '}
-          items. All messages mentioning those items will be linked to the new merged item.
+          You are about to merge {sum(toPairs(itemsByType).map(([_, items]) => items.length))} items. All messages
+          mentioning those items will be linked to the new merged item.
         </p>
         <Collapsable title="Source" defaultOpen={true} className="mb-4">
           <div className="ms-3 d-flex flex-column">
@@ -162,12 +157,7 @@ export const MergeModal: FC<MergeModalProps> = ({ itemsByType }) => {
         >
           Cancel
         </button>
-        <button
-          className="btn btn-success"
-          type="submit"
-          form="mergeItemsForm"
-          disabled={status.type === 'loading'}
-        >
+        <button className="btn btn-success" type="submit" form="mergeItemsForm" disabled={status.type === 'loading'}>
           Merge
         </button>
       </div>

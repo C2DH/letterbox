@@ -4,7 +4,6 @@ import { FacetsRoot } from '@ouestware/facets-client';
 import cx from 'classnames';
 import { without } from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { ItemsList } from '../components/ItemsList';
@@ -105,9 +104,7 @@ export const Explore: FC = () => {
 
   return (
     <>
-      <Helmet>
         <title>{ITEM_TYPE_LABELS_PLURAL[selectedType]} - Explore</title>
-      </Helmet>
       <FacetsRoot
         filtersState={state}
         onFiltersStateChange={setState}

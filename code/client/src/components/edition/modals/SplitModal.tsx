@@ -2,7 +2,6 @@ import { LoaderFill } from '@ouestware/loaders';
 import { Modal, useModal } from '@ouestware/modals';
 import { FC, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ItemIcon } from '~/components/items/ItemIcon';
 
 import { ItemType } from '../../../core/consts';
 import { useEditionContext } from '../../../core/edition';
@@ -12,6 +11,7 @@ import type { AsyncStatus } from '../../../types';
 import { isInCart } from '../../../utils/edition';
 import { getErrorData } from '../../../utils/error';
 import { EditionIcons } from '../EditionIcons';
+import { ItemIcon } from '~/components/items/ItemIcon';
 
 interface SplitModalProps {
   item: {
@@ -36,9 +36,9 @@ export const SplitModal: FC<SplitModalProps> = ({ item }) => {
   return (
     <Modal
       title={
-        <h2 className="with-icon">
+        <>
           <EditionIcons.split /> Split
-        </h2>
+        </>
       }
       withCloseButton={status.type !== 'loading'}
     >
@@ -73,13 +73,11 @@ export const SplitModal: FC<SplitModalProps> = ({ item }) => {
         }}
       >
         {/* Displaying error message if needed*/}
-        {status.type === 'error' && (
-          <p className="text-danger text-center my-3">{status.message}</p>
-        )}
+        {status.type === 'error' && <p className="text-danger text-center my-3">{status.message}</p>}
 
         <p className="mb-1">
-          You are about to split the ${item.type} &quot;{item.label}&quot;. All messages mentioning
-          is will be linked to the new created items.
+          You are about to split the ${item.type} &quot;{item.label}&quot;. All messages mentioning is will be linked to
+          the new created items.
         </p>
         <div className="row mb-3">
           <Link to={`/${item.type}/${item.id}`} key={item.id} className="with-icon">
@@ -168,12 +166,7 @@ export const SplitModal: FC<SplitModalProps> = ({ item }) => {
         >
           Cancel
         </button>
-        <button
-          className="btn btn-success"
-          type="submit"
-          form="mergeItemsForm"
-          disabled={status.type === 'loading'}
-        >
+        <button className="btn btn-success" type="submit" form="mergeItemsForm" disabled={status.type === 'loading'}>
           Split
         </button>
       </div>

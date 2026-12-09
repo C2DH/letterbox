@@ -3,6 +3,7 @@ import { estypes } from '@elastic/elasticsearch';
 import { delegateToSchema } from '@graphql-tools/delegate';
 import { ExtractField } from '@graphql-tools/wrap';
 import Boom from '@hapi/boom';
+import { scalars } from '@neo4j/graphql';
 import { Filter } from '@ouestware/facets';
 import { GraphQLResolveInfo, OperationTypeNode } from 'graphql';
 import { capitalize, head, isNil, omit } from 'lodash';
@@ -96,6 +97,14 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       return (obj as any)['__resolveType'] || obj['__typename'];
     },
   },
+  GraphEvent: {
+    __resolveType(obj, _contextValue, _info) {
+      // on union, neo4j add a `__resolveType` field
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (obj as any)['__resolveType'] || obj['__typename'];
+    },
+  },
+  DateTime: scalars.GraphQLDateTime,
   Query: {
     // SEARCH
     search: async (_root, { itemType, filters, sortBy, limit, from, scrollTimeout, includes }, _context, _info) => {
@@ -205,7 +214,7 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      const node = await datasetEdition.createNode(messageId, type, name);
+      const node = await datasetEdition.createNode(context.user.id, messageId, type, name);
       const data = await getGraphQlItem(node.type, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${node.id} not found`);
       return data;
@@ -218,7 +227,9 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      await datasetEdition.renameNode(type, id, name);
+      await datasetEdition.renameNode(context.user.id, type, id, name);
+
+      // Build result
       const data = await getGraphQlItem(type, id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
       return data;
@@ -231,7 +242,7 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      await datasetEdition.deleteNode(type, id);
+      await datasetEdition.deleteNode(context.user.id, type, id);
       return true;
     },
 
@@ -242,7 +253,7 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      await datasetEdition.unlinkNode(type, id, messageId);
+      await datasetEdition.unlinkNode(context.user.id, type, id, messageId);
       return true;
     },
 
@@ -253,7 +264,9 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      const node = await datasetEdition.changeNodeType(type, id, newType);
+      const node = await datasetEdition.changeNodeType(context.user.id, type, id, newType);
+
+      // Build result
       const data = await getGraphQlItem(newType, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${id} not found`);
       return data;
@@ -266,7 +279,9 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      const result = await datasetEdition.splitNode(type, id, values);
+      const result = await datasetEdition.splitNode(context.user.id, type, id, values);
+
+      // Build result
       const data = await getGraphQlItems(
         type,
         result.nodes.map((n) => n.id),
@@ -284,7 +299,9 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      const node = await datasetEdition.mergeNodes(nodes, type, name);
+      const node = await datasetEdition.mergeNodes(context.user.id, nodes, type, name);
+
+      // Build result
       const data = await getGraphQlItem(node.type, node.id, context, info);
       if (!data) throw Boom.internal(`Node ${type} ${name} not found`);
       return data;

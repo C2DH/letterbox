@@ -1,5 +1,4 @@
 import { FC } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import SignInForm from '~/components/auth/SignInForm';
@@ -11,9 +10,7 @@ export const AuthSignIn: FC = () => {
 
   return (
     <>
-      <Helmet>
         <title>Sign-in</title>
-      </Helmet>
 
       <div className="container">
         <div className="row justify-content-md-center">

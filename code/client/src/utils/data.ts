@@ -10,7 +10,9 @@ import {
 } from '../core/graphql';
 
 export function getMessageName(data: Pick<MessageInlineFragment, 'year' | 'companies'>): string {
-  return `${data.year}, ${data.companies?.map((company) => company.name).join(', ')}`;
+  const text = `${data.year}, ${data.companies?.map((company) => company.name)?.join(', ')}`;
+  console.log(text);
+  return text;
 }
 
 export function getItemName(data: NodeItem): string {
@@ -22,6 +24,23 @@ export function getItemName(data: NodeItem): string {
     case 'Company':
     case 'Country':
       return data.name;
+    default:
+      throw new Error(`Unrecognized data __typename ${data.__typename}`);
+  }
+}
+
+export function getItemLink(data: NodeItem): string {
+  switch (data.__typename) {
+    case 'Message':
+      return `/message/${data.id}`;
+    case 'Person':
+      return `/person/${data.id}`;
+    case 'Address':
+      return `/address/${data.id}`;
+    case 'Company':
+      return `/company/${data.id}`;
+    case 'Country':
+      return `/country/${data.id}`;
     default:
       throw new Error(`Unrecognized data __typename ${data.__typename}`);
   }

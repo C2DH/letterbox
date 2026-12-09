@@ -1,8 +1,20 @@
 import { graphql } from '../generated/gql';
 
 export const getUsersList = graphql(`
-  query GetUsersList($inDataset: String, $notInDataset: String, $search: String, $offset: Int = 0) {
-    result: listUsers(inDataset: $inDataset, notInDataset: $notInDataset, search: $search, offset: $offset) {
+  query GetUsersList(
+    $inDataset: String
+    $userIds: [String!]
+    $notInDataset: String
+    $search: String
+    $offset: Int = 0
+  ) {
+    result: listUsers(
+      inDataset: $inDataset
+      userIds: $userIds
+      notInDataset: $notInDataset
+      search: $search
+      offset: $offset
+    ) {
       ...UserFragment
     }
   }

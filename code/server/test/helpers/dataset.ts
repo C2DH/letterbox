@@ -1,26 +1,44 @@
 import { faker } from '@faker-js/faker';
+import { TestHelpers } from 'better-auth/plugins';
 import { omit } from 'lodash';
 import { v4 as uuid } from 'uuid';
 import { expect } from 'vitest';
 
 import { Services } from '../../src/services';
+import { Auth } from '../../src/services/auth';
 import { DatasetImport } from '../../src/services/dataset/import';
 import { DatasetIndexation } from '../../src/services/dataset/indexation';
 import { Elastic } from '../../src/services/elastic';
 import { Neo4j } from '../../src/services/neo4j';
-import { DataMessage, EsIndices, ItemType, Neo4jLabels } from '../../src/types';
+import { DataMessage, EsIndices, ItemType, Neo4jLabels, UserDto } from '../../src/types';
 
 const datasetIndexation = Services.get(DatasetIndexation);
 const datasetImport = Services.get(DatasetImport);
 
 const es = Services.get(Elastic);
 const neo4j = Services.get(Neo4j);
+const auth = Services.get(Auth);
 
 /**
  * Init Es
  */
 export async function initElastic() {
   await datasetIndexation.createIndices();
+}
+
+/**
+ * Create a random user
+ */
+export async function createUser(): Promise<UserDto> {
+  const test = ((await auth.betterAuth.$context) as unknown as { test: TestHelpers }).test;
+  const user = await test.createUser({
+    emailVerified: true,
+    id: 'testUser',
+    name: 'Test User',
+    email: 'test@test.test',
+  });
+  await test.saveUser(user);
+  return { ...user, role: 'admin', datasets: { lux: 'admin' } };
 }
 
 /**
@@ -54,7 +72,7 @@ export async function initTestWithRandomDataset(
  */
 export async function cleanTestDataset(): Promise<void> {
   try {
-    await neo4j.resetDatabase();
+    await neo4j.resetDatabase(['User', 'Session', 'Account', 'Verification', 'Jwks']);
     await datasetIndexation.doIndexation(true);
   } catch (e) {
     console.error('Error while cleaning test datasets', e);

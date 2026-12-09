@@ -9,6 +9,9 @@ export const getCountryById = graphql(`
       tags
       verified
       deleted
+      history {
+        ...GraphEventFragment
+      }
     }
   }
 `);

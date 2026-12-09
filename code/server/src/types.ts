@@ -58,6 +58,9 @@ export const Neo4jLabelsPendingModificationsLabels = {
 export const ROLES = ['admin', 'writer', 'reader'] as const;
 export type Role = (typeof ROLES)[number];
 
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// AUTH
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 export interface UserDto {
   id: string;
   name: string;
@@ -69,3 +72,80 @@ export interface UserDto {
   updatedAt: Date;
   datasets: Record<string, Role>;
 }
+
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// GRAPH HISTORY
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+type GraphEventCommon = {
+  id: string;
+  date: Date;
+  userId: string;
+};
+
+type GraphEventCreateNode = GraphEventCommon & {
+  type: 'createNode';
+  nodeId: string;
+  nodeType: ItemType;
+  messageId: string;
+};
+
+type GraphEventLinkNode = GraphEventCommon & {
+  type: 'linkNode';
+  messageId: string;
+  nodeId: string;
+  nodeType: ItemType;
+};
+
+type GraphEventRenameNode = GraphEventCommon & {
+  type: 'renameNode';
+  nodeId: string;
+  nodeType: ItemType;
+  prevValue: string;
+  nextValue: string;
+};
+
+type GraphEventChangeNodeType = GraphEventCommon & {
+  type: 'changeNodeType';
+  nodeId: string;
+  prevNodeType: ItemType;
+  nextNodeType: ItemType;
+  nextNodeId: string;
+};
+
+type GraphEventUnlinkNode = GraphEventCommon & {
+  type: 'unlinkNode';
+  nodeId: string;
+  nodeType: ItemType;
+  messageId: string;
+};
+
+type GraphEventDeleteNode = GraphEventCommon & {
+  type: 'deleteNode';
+  nodeId: string;
+  nodeType: ItemType;
+};
+
+type GraphEventMergeNodes = GraphEventCommon & {
+  type: 'mergeNodes';
+  sourceNodes: NodeItemDefinition[];
+  targetNodeId: string;
+  targetNodeType: ItemType;
+};
+
+type GraphEventSplitNodes = GraphEventCommon & {
+  type: 'splitNodes';
+  sourceNodeId: string;
+  sourceNodeType: ItemType;
+  targetNodes: NodeItemDefinition[];
+};
+
+export type GraphEvent =
+  | GraphEventCreateNode
+  | GraphEventLinkNode
+  | GraphEventRenameNode
+  | GraphEventChangeNodeType
+  | GraphEventUnlinkNode
+  | GraphEventDeleteNode
+  | GraphEventMergeNodes
+  | GraphEventSplitNodes;

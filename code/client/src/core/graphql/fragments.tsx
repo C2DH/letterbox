@@ -129,3 +129,103 @@ export const User = graphql(`
     datasets
   }
 `);
+
+export const NodeItem = graphql(`
+  fragment NodeItemFragment on NodeItem {
+    ... on Company {
+      id
+      name
+    }
+    ... on Address {
+      id
+      name
+    }
+    ... on Country {
+      id
+      name
+    }
+    ... on Person {
+      id
+      name
+    }
+    ... on Message {
+      id
+    }
+  }
+`);
+
+export const GraphEvent = graphql(`
+  fragment GraphEventFragment on GraphEvent {
+    ... on GraphEventCreateNode {
+      id
+      date
+      userId
+      message {
+        id
+      }
+    }
+    ... on GraphEventLinkNode {
+      id
+      date
+      userId
+      message {
+        id
+      }
+    }
+    ... on GraphEventRenameNode {
+      id
+      date
+      userId
+      prevValue
+      nextValue
+    }
+    ... on GraphEventChangeNodeType {
+      id
+      date
+      userId
+      prevNodeType
+      prevNode {
+        ...NodeItemFragment
+      }
+      nextNodeType
+      nextNode {
+        ...NodeItemFragment
+      }
+    }
+    ... on GraphEventUnlinkNode {
+      id
+      date
+      userId
+      message {
+        id
+      }
+    }
+    ... on GraphEventDeleteNode {
+      id
+      date
+      userId
+    }
+    ... on GraphEventMergeNodes {
+      id
+      date
+      userId
+      sourceNodes {
+        ...NodeItemFragment
+      }
+      targetNode {
+        ...NodeItemFragment
+      }
+    }
+    ... on GraphEventSplitNodes {
+      id
+      date
+      userId
+      sourceNode {
+        ...NodeItemFragment
+      }
+      targetNodes {
+        ...NodeItemFragment
+      }
+    }
+  }
+`);

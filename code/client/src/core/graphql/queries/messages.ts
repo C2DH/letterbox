@@ -9,6 +9,9 @@ export const getMessageById = graphql(`
       filename
       pageNumber
       deleted
+      history {
+        ...GraphEventFragment
+      }
     }
   }
 `);

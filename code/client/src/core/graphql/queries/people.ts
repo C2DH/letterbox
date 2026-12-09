@@ -9,6 +9,9 @@ export const getPersonById = graphql(`
       tags
       verified
       deleted
+      history {
+        ...GraphEventFragment
+      }
     }
   }
 `);

@@ -27,13 +27,15 @@ export const resolvers: Resolvers<GraphqlCoreContext> = {
     /**
      * Returns the current user or null
      */
-    listUsers: async (_root, { search, inDataset, notInDataset, offset }, _context, _info) => {
+    listUsers: async (_root, { search, userIds, inDataset, notInDataset, offset, size }, _context, _info) => {
       return (
         await auth.listUser({
           searchValue: search ?? undefined,
+          userIds: userIds ?? undefined,
           inDataset: inDataset ?? undefined,
           notInDataset: notInDataset ?? undefined,
           offset: offset ?? 0,
+          size: size ?? 50,
         })
       ).map((u) => ({ ...u, role: u.role === 'admin' ? CoreRole.Admin : CoreRole.User }));
     },

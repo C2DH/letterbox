@@ -9,6 +9,9 @@ export const getAddressById = graphql(`
       tags
       verified
       deleted
+      history {
+        ...GraphEventFragment
+      }
     }
   }
 `);

@@ -11,7 +11,7 @@ export const UserCard: FC<{ user: UserFragmentFragment; className?: string }> = 
           <img className="avatar" src={user.image} alt={user.name} />
         ) : (
           <span className="text-body">
-            <FaUser className="p-1" size={'1.5em'} title={user.name} />
+            <FaUser className="p-1" size={'1em'} title={user.name} />
           </span>
         )}
       </span>
