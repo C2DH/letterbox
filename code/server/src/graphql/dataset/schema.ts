@@ -110,16 +110,20 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
     search: async (_root, { itemType, filters, sortBy, limit, from, scrollTimeout, includes }, _context, _info) => {
       const sort = !isNil(sortBy) ? elasticSearch.formatSort(sortBy) : undefined;
       const transformedFilters = await datasetIndexation.formatFilters(filters);
+
+      if (!isNil(from) && !isNil(scrollTimeout))
+        throw new Error("Can't defined both from and scrollTimeout. You need to choose one.");
+
       const { total, results, scrollId } = await elasticSearch.search(
         EsIndices[itemType as ItemType],
         includes || '',
         transformedFilters as Record<string, Filter>,
         {
-          from: from || 0,
+          from: isNil(from) ? undefined : from,
           size: limit || 10,
           sort,
           sources: [],
-          scrollTimeout: scrollTimeout || '30s',
+          scrollTimeout: isNil(scrollTimeout) ? undefined : scrollTimeout,
           mapFn: (hit: estypes.SearchHit) => ({ id: hit._id }),
         },
       );
