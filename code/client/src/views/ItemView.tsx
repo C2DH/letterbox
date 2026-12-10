@@ -215,7 +215,7 @@ export const ItemView: FC = () => {
                 </section>
               )}
 
-            {itemData.history && itemData.history.length && (
+            {itemData.history && itemData.history.length > 0 && (
               <section>
                 <h2 className="with-icon fw-medium mb-4">
                   <RiHistoryLine /> History
