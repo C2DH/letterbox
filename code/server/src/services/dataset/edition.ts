@@ -313,7 +313,7 @@ export class DatasetEdition {
   /**
    * Delete a node.
    */
-  async deleteNode(userId: string, type: ItemType, id: string, tx?: Transaction): Promise<void> {
+  async deleteNode(userId: string, type: ItemType, id: string, tx: Transaction): Promise<void> {
     this.log.debug('Deleting node', { type, id, userId });
 
     // Some checks
@@ -331,33 +331,38 @@ export class DatasetEdition {
             rm.updated = datetime()
         RETURN collect(distinct msg.id) as result`;
 
-    const session = this.neo4j.getWriteSession();
-    let currentTx: Transaction | undefined = tx;
-    if (!currentTx) {
-      currentTx = await session.beginTransaction();
-    }
-    try {
-      const result = await this.neo4j.getTxFirstResultQuery<string[]>(currentTx, query, { id });
-      if (result) await this.markMessagesForReIndexing(currentTx, result);
+    const result = await this.neo4j.getTxFirstResultQuery<string[]>(tx, query, { id });
+    if (result) await this.markMessagesForReIndexing(tx, result);
+  }
 
-      if (!tx) {
+  /**
+   * Delete a node.
+   */
+  async deleteNodes(userId: string, nodes: Array<{ type: ItemType; id: string }>): Promise<void> {
+    this.log.debug('Deleting nodes', { nodes, userId });
+
+    const session = this.neo4j.getWriteSession();
+    const tx = await session.beginTransaction();
+    try {
+      for (const node of nodes) {
+        await this.deleteNode(userId, node.type, node.id, tx);
+
         // Saving graph event
-        await this.createGraphEvent(currentTx, {
+        await this.createGraphEvent(tx, {
           id: uuid(),
           date: new Date(),
           userId,
           type: 'deleteNode',
-          nodeId: id,
-          nodeType: type,
+          nodeId: node.id,
+          nodeType: node.type,
         });
-        await currentTx.commit();
-        await this.updateNodesInMainIndex([{ type, id }]);
       }
+      await tx.commit();
     } catch (e) {
-      if (!tx) await currentTx.rollback();
-      throw Boom.internal(`Failed to delete ${type}/${id}`, e);
+      await tx.rollback();
+      throw Boom.internal(`Failed to delete nodes`, { error: e, nodes });
     } finally {
-      if (!tx) await currentTx.close();
+      await tx.close();
       await session.close();
     }
   }

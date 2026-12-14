@@ -3130,8 +3130,8 @@ export type Mutation = {
   /** Create a new node on the specified message */
   createNode: NodeItem;
   deleteCompanies: DeleteInfo;
-  /** Delete a node */
-  deleteNode: Scalars['Boolean']['output'];
+  /** Delete nodes */
+  deleteNodes: Scalars['Boolean']['output'];
   /** Create a graph in the database */
   import?: Maybe<ImportReport>;
   /** Index the graph in the search engine */
@@ -3183,9 +3183,8 @@ export type MutationDeleteCompaniesArgs = {
 };
 
 
-export type MutationDeleteNodeArgs = {
-  id: Scalars['ID']['input'];
-  type: DataItemType;
+export type MutationDeleteNodesArgs = {
+  nodes: Array<NodeIdentification>;
 };
 
 

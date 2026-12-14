@@ -2,13 +2,12 @@ import { LoaderFill } from '@ouestware/loaders';
 import { Modal, useModal } from '@ouestware/modals';
 import { type FC, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ItemIcon } from '~/components/items/ItemIcon';
 
 import { ItemType } from '../../../core/consts';
-import { DataItemType } from '../../../core/graphql';
 import { useItemActions } from '../../../hooks/useItemActions';
 import type { AsyncStatus } from '../../../types';
 import { getErrorData } from '../../../utils/error';
+import { ItemIcon } from '~/components/items/ItemIcon';
 
 type DeleteModalProps = {
   items: {
@@ -20,14 +19,14 @@ type DeleteModalProps = {
 };
 export const DeleteModal: FC<DeleteModalProps> = ({ items, onSuccess }) => {
   const { closeModal } = useModal();
-  const { deleteItem } = useItemActions();
+  const { deleteItems } = useItemActions();
   // async status of the form
   const [status, setStatus] = useState<AsyncStatus>({ type: 'idle' });
 
   const submit = useCallback(async () => {
     setStatus({ type: 'loading' });
     try {
-      await Promise.all(items.map((item) => deleteItem(item.type as DataItemType, item.id)));
+      await deleteItems(items.map((i) => ({ type: i.type, id: i.id })));
       await onSuccess?.();
       closeModal();
       setStatus({ type: 'success' });
@@ -35,7 +34,7 @@ export const DeleteModal: FC<DeleteModalProps> = ({ items, onSuccess }) => {
       console.error('Error while deleting item:', error);
       setStatus({ type: 'error', message: getErrorData(error).message || 'An error occurred' });
     }
-  }, [items, closeModal, deleteItem, onSuccess]);
+  }, [items, closeModal, deleteItems, onSuccess]);
 
   return (
     <Modal
@@ -50,9 +49,7 @@ export const DeleteModal: FC<DeleteModalProps> = ({ items, onSuccess }) => {
         }}
       >
         {/* Displaying error message if needed*/}
-        {status.type === 'error' && (
-          <p className="text-danger text-center my-3">{status.message}</p>
-        )}
+        {status.type === 'error' && <p className="text-danger text-center my-3">{status.message}</p>}
 
         {items.length === 1 ? (
           <p>
@@ -77,11 +74,7 @@ export const DeleteModal: FC<DeleteModalProps> = ({ items, onSuccess }) => {
       </form>
 
       <div className="col d-flex justify-content-between">
-        <button
-          className="btn btn-danger"
-          onClick={closeModal}
-          disabled={status.type === 'loading'}
-        >
+        <button className="btn btn-danger" onClick={closeModal} disabled={status.type === 'loading'}>
           No
         </button>
         <button className="btn btn-success" form="deleteForm" disabled={status.type === 'loading'}>

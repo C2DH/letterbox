@@ -240,13 +240,13 @@ export const resolvers: Resolvers<GraphqlDatasetContext> = {
     },
 
     /**
-     * Delete a node
+     * Delete nodes
      */
-    deleteNode: async (_root, { type, id }, context) => {
+    deleteNodes: async (_root, { nodes }, context) => {
       // Check user
       Auth.checkUserCanWrite(context.user, context.datasetSlug);
 
-      await datasetEdition.deleteNode(context.user.id, type, id);
+      await datasetEdition.deleteNodes(context.user.id, nodes);
       return true;
     },
 

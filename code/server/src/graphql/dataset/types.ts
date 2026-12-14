@@ -424,8 +424,8 @@ export type Mutation = {
   changeType: NodeItem;
   /** Create a new node on the specified message */
   createNode: NodeItem;
-  /** Delete a node */
-  deleteNode: Scalars['Boolean']['output'];
+  /** Delete nodes */
+  deleteNodes: Scalars['Boolean']['output'];
   /** Create a graph in the database */
   import?: Maybe<ImportReport>;
   /** Index the graph in the search engine */
@@ -461,9 +461,8 @@ export type MutationCreateNodeArgs = {
 };
 
 
-export type MutationDeleteNodeArgs = {
-  id: Scalars['ID']['input'];
-  type: DataItemType;
+export type MutationDeleteNodesArgs = {
+  nodes: Array<NodeIdentification>;
 };
 
 
@@ -1089,7 +1088,7 @@ export type MessageResolvers<ContextType = any, ParentType extends ResolversPare
 export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   changeType?: Resolver<ResolversTypes['NodeItem'], ParentType, ContextType, RequireFields<MutationChangeTypeArgs, 'id' | 'newType' | 'type'>>;
   createNode?: Resolver<ResolversTypes['NodeItem'], ParentType, ContextType, RequireFields<MutationCreateNodeArgs, 'messageId' | 'name' | 'type'>>;
-  deleteNode?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteNodeArgs, 'id' | 'type'>>;
+  deleteNodes?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteNodesArgs, 'nodes'>>;
   import?: Resolver<Maybe<ResolversTypes['ImportReport']>, ParentType, ContextType, Partial<MutationImportArgs>>;
   index?: Resolver<Maybe<ResolversTypes['ImportReport']>, ParentType, ContextType>;
   indexPendingModifications?: Resolver<Maybe<ResolversTypes['PendingModificationsIndexationReport']>, ParentType, ContextType>;

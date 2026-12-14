@@ -4,12 +4,13 @@ import { useCallback } from 'react';
 import type { DataItemType } from '../core/graphql';
 import {
   changeTypeByTypeId,
-  deleteNodeByTypeId,
+  deleteNodes,
   merge,
   renameByTypeId,
   splitByTypeId,
   unlinkNodeByTypeId,
 } from '../core/graphql/queries/actions';
+import { ItemType } from '~/core/consts';
 
 export const useItemActions = () => {
   // Change the type of a node
@@ -32,11 +33,11 @@ export const useItemActions = () => {
     [renameMutation],
   );
 
-  // Delete a node
-  const [deleteMutation] = useMutation(deleteNodeByTypeId, {});
-  const deleteItem = useCallback(
-    async (type: DataItemType, id: string) => {
-      await deleteMutation({ variables: { type, id } });
+  // Delete nodes
+  const [deleteMutation] = useMutation(deleteNodes, {});
+  const deleteItems = useCallback(
+    async (nodes: Array<{ type: ItemType; id: string }>) => {
+      await deleteMutation({ variables: { nodes } });
     },
     [deleteMutation],
   );
@@ -73,7 +74,7 @@ export const useItemActions = () => {
   return {
     changeItemType,
     renameItem,
-    deleteItem,
+    deleteItems,
     mergeItems,
     splitItem,
     unlinkItem,

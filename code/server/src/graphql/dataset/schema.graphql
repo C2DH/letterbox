@@ -1182,9 +1182,9 @@ type Mutation {
   renameNode(type: DataItemType!, id: ID!, name: String!): NodeItem!
 
   """
-  Delete a node
+  Delete nodes
   """
-  deleteNode(type: DataItemType!, id: ID!): Boolean!
+  deleteNodes(nodes: [NodeIdentification!]!): Boolean!
 
   """
   Unlink a node

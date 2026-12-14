@@ -1,8 +1,8 @@
 import { graphql } from '../generated/gql';
 
-export const deleteNodeByTypeId = graphql(`
-  mutation DeleteNodeByTypeId($type: DataItemType!, $id: ID!) {
-    result: deleteNode(type: $type, id: $id)
+export const deleteNodes = graphql(`
+  mutation DeleteNodes($nodes: [NodeIdentification!]!) {
+    result: deleteNodes(nodes: $nodes)
   }
 `);
 
