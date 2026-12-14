@@ -120,10 +120,9 @@ type GraphEventUnlinkNode = GraphEventCommon & {
   messageId: string;
 };
 
-type GraphEventDeleteNode = GraphEventCommon & {
-  type: 'deleteNode';
-  nodeId: string;
-  nodeType: ItemType;
+type GraphEventDeleteNodes = GraphEventCommon & {
+  type: 'deleteNodes';
+  nodes: NodeItemDefinition[];
 };
 
 type GraphEventMergeNodes = GraphEventCommon & {
@@ -146,6 +145,6 @@ export type GraphEvent =
   | GraphEventRenameNode
   | GraphEventChangeNodeType
   | GraphEventUnlinkNode
-  | GraphEventDeleteNode
+  | GraphEventDeleteNodes
   | GraphEventMergeNodes
   | GraphEventSplitNodes;

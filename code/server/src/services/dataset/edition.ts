@@ -346,17 +346,15 @@ export class DatasetEdition {
     try {
       for (const node of nodes) {
         await this.deleteNode(userId, node.type, node.id, tx);
-
-        // Saving graph event
-        await this.createGraphEvent(tx, {
-          id: uuid(),
-          date: new Date(),
-          userId,
-          type: 'deleteNode',
-          nodeId: node.id,
-          nodeType: node.type,
-        });
       }
+      // Saving graph event
+      await this.createGraphEvent(tx, {
+        id: uuid(),
+        date: new Date(),
+        userId,
+        type: 'deleteNodes',
+        nodes,
+      });
       await tx.commit();
     } catch (e) {
       await tx.rollback();
@@ -884,14 +882,22 @@ export class DatasetEdition {
           CREATE (event)-[:AFFECTED]-> (node)
         `;
         break;
-      case 'deleteNode':
+      case 'deleteNodes':
         query = `
           MATCH (u:User { id: $event.userId })
-          MATCH (node:${Neo4jLabels[event.nodeType]} { id: $event.nodeId })
-          CREATE (event:GraphEvent:GraphEventDeleteNode)
-            SET event += $event
+          CREATE (event:GraphEvent:GraphEventDeleteNodes)
+            SET event += {
+              id: $event.id,
+              date: $event.date,
+              userId: $event.userId,
+              type: $event.type,
+              nodes: [n IN $event.nodes | n.type + "@" + n.id]
+            }
           CREATE (event)-[:BY_USER]-> (u)
-          CREATE (event)-[:AFFECTED]-> (node)
+          WITH event
+            UNWIND $event.nodes as node
+              MATCH (source) WHERE source.id = node.id AND $neo4jLabels[node.type] in labels(source)
+              CREATE (event)-[:AFFECTED]->(source)
         `;
         break;
       case 'linkNode':

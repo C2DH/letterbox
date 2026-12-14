@@ -1018,15 +1018,15 @@ type GraphEventUnlinkNode
   message: Message @relationship(type: "AFFECTED", direction: OUT)
 }
 
-type GraphEventDeleteNode
-  @node(labels: ["GraphEvent", "GraphEventDeleteNode"])
+type GraphEventDeleteNodes
+  @node(labels: ["GraphEvent", "GraphEventDeleteNodes"])
   @query(read: false, aggregate: false)
   @mutation(operations: [])
   @subscription(events: []) {
   id: ID!
   date: DateTime!
   userId: String!
-  node: NodeItem @relationship(type: "AFFECTED", direction: OUT)
+  nodes: [NodeItem!]! @relationship(type: "AFFECTED", direction: OUT)
 }
 
 type GraphEventMergeNodes
@@ -1099,7 +1099,7 @@ union GraphEvent =
   | GraphEventRenameNode
   | GraphEventChangeNodeType
   | GraphEventUnlinkNode
-  | GraphEventDeleteNode
+  | GraphEventDeleteNodes
   | GraphEventMergeNodes
   | GraphEventSplitNodes
 

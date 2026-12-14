@@ -85,6 +85,14 @@ export type AddressPeopleArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type AddressConnectInput = {
+  history?: InputMaybe<AddressHistoryConnectInput>;
+};
+
+export type AddressConnectWhere = {
+  node: AddressWhere;
+};
+
 export type AddressCreateInput = {
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   history?: InputMaybe<AddressHistoryCreateInput>;
@@ -99,10 +107,25 @@ export type AddressDeleteInput = {
   history?: InputMaybe<AddressHistoryDeleteInput>;
 };
 
+export type AddressDisconnectInput = {
+  history?: InputMaybe<AddressHistoryDisconnectInput>;
+};
+
 export type AddressEdge = {
   __typename?: 'AddressEdge';
   cursor: Scalars['String']['output'];
   node: Address;
+};
+
+export type AddressHistoryConnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeConnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeConnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesConnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeConnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesConnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeConnectFieldInput>>;
 };
 
 export type AddressHistoryConnection = {
@@ -126,7 +149,7 @@ export type AddressHistoryConnectionFilters = {
 export type AddressHistoryConnectionWhere = {
   GraphEventChangeNodeType?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeConnectionWhere>;
   GraphEventCreateNode?: InputMaybe<AddressHistoryGraphEventCreateNodeConnectionWhere>;
-  GraphEventDeleteNode?: InputMaybe<AddressHistoryGraphEventDeleteNodeConnectionWhere>;
+  GraphEventDeleteNodes?: InputMaybe<AddressHistoryGraphEventDeleteNodesConnectionWhere>;
   GraphEventLinkNode?: InputMaybe<AddressHistoryGraphEventLinkNodeConnectionWhere>;
   GraphEventMergeNodes?: InputMaybe<AddressHistoryGraphEventMergeNodesConnectionWhere>;
   GraphEventRenameNode?: InputMaybe<AddressHistoryGraphEventRenameNodeConnectionWhere>;
@@ -137,7 +160,7 @@ export type AddressHistoryConnectionWhere = {
 export type AddressHistoryCreateInput = {
   GraphEventChangeNodeType?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeFieldInput>;
   GraphEventCreateNode?: InputMaybe<AddressHistoryGraphEventCreateNodeFieldInput>;
-  GraphEventDeleteNode?: InputMaybe<AddressHistoryGraphEventDeleteNodeFieldInput>;
+  GraphEventDeleteNodes?: InputMaybe<AddressHistoryGraphEventDeleteNodesFieldInput>;
   GraphEventLinkNode?: InputMaybe<AddressHistoryGraphEventLinkNodeFieldInput>;
   GraphEventMergeNodes?: InputMaybe<AddressHistoryGraphEventMergeNodesFieldInput>;
   GraphEventRenameNode?: InputMaybe<AddressHistoryGraphEventRenameNodeFieldInput>;
@@ -148,12 +171,23 @@ export type AddressHistoryCreateInput = {
 export type AddressHistoryDeleteInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeDeleteFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodeDeleteFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesDeleteFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeDeleteFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesDeleteFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeDeleteFieldInput>>;
   GraphEventSplitNodes?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesDeleteFieldInput>>;
   GraphEventUnlinkNode?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+};
+
+export type AddressHistoryDisconnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
 };
 
 export type AddressHistoryGraphEventChangeNodeTypeConnectFieldInput = {
@@ -175,9 +209,26 @@ export type AddressHistoryGraphEventChangeNodeTypeDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventChangeNodeTypeDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventChangeNodeTypeFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventChangeNodeTypeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventChangeNodeTypeUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventChangeNodeTypeUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventChangeNodeTypeUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventCreateNodeConnectFieldInput = {
@@ -200,34 +251,70 @@ export type AddressHistoryGraphEventCreateNodeDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventCreateNodeDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventCreateNodeConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventCreateNodeFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeCreateFieldInput>>;
 };
 
-export type AddressHistoryGraphEventDeleteNodeConnectFieldInput = {
-  where?: InputMaybe<GraphEventDeleteNodeConnectWhere>;
+export type AddressHistoryGraphEventCreateNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventCreateNodeUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
-export type AddressHistoryGraphEventDeleteNodeConnectionWhere = {
-  AND?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodeConnectionWhere>>;
-  NOT?: InputMaybe<AddressHistoryGraphEventDeleteNodeConnectionWhere>;
-  OR?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodeConnectionWhere>>;
-  node?: InputMaybe<GraphEventDeleteNodeWhere>;
+export type AddressHistoryGraphEventCreateNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventCreateNodeUpdateConnectionInput>;
 };
 
-export type AddressHistoryGraphEventDeleteNodeCreateFieldInput = {
-  node: GraphEventDeleteNodeCreateInput;
+export type AddressHistoryGraphEventDeleteNodesConnectFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesConnectInput>>;
+  where?: InputMaybe<GraphEventDeleteNodesConnectWhere>;
 };
 
-export type AddressHistoryGraphEventDeleteNodeDeleteFieldInput = {
-  delete?: InputMaybe<GraphEventDeleteNodeDeleteInput>;
-  where?: InputMaybe<AddressHistoryGraphEventDeleteNodeConnectionWhere>;
+export type AddressHistoryGraphEventDeleteNodesConnectionWhere = {
+  AND?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesConnectionWhere>>;
+  NOT?: InputMaybe<AddressHistoryGraphEventDeleteNodesConnectionWhere>;
+  OR?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesConnectionWhere>>;
+  node?: InputMaybe<GraphEventDeleteNodesWhere>;
 };
 
-export type AddressHistoryGraphEventDeleteNodeFieldInput = {
-  connect?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodeCreateFieldInput>>;
+export type AddressHistoryGraphEventDeleteNodesCreateFieldInput = {
+  node: GraphEventDeleteNodesCreateInput;
+};
+
+export type AddressHistoryGraphEventDeleteNodesDeleteFieldInput = {
+  delete?: InputMaybe<GraphEventDeleteNodesDeleteInput>;
+  where?: InputMaybe<AddressHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventDeleteNodesDisconnectFieldInput = {
+  disconnect?: InputMaybe<GraphEventDeleteNodesDisconnectInput>;
+  where?: InputMaybe<AddressHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventDeleteNodesFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventDeleteNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventDeleteNodesUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventDeleteNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventDeleteNodesUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventLinkNodeConnectFieldInput = {
@@ -250,9 +337,26 @@ export type AddressHistoryGraphEventLinkNodeDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventLinkNodeConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventLinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventLinkNodeFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventLinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventLinkNodeUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventLinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventLinkNodeUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventMergeNodesConnectFieldInput = {
@@ -274,9 +378,26 @@ export type AddressHistoryGraphEventMergeNodesDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventMergeNodesConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventMergeNodesDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventMergeNodesFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventMergeNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventMergeNodesUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventMergeNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventMergeNodesUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventRenameNodeConnectFieldInput = {
@@ -299,9 +420,26 @@ export type AddressHistoryGraphEventRenameNodeDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventRenameNodeConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventRenameNodeDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventRenameNodeFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventRenameNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventRenameNodeUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventRenameNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventRenameNodeUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventSplitNodesConnectFieldInput = {
@@ -323,9 +461,26 @@ export type AddressHistoryGraphEventSplitNodesDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventSplitNodesConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventSplitNodesDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventSplitNodesFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventSplitNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventSplitNodesUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventSplitNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventSplitNodesUpdateConnectionInput>;
 };
 
 export type AddressHistoryGraphEventUnlinkNodeConnectFieldInput = {
@@ -348,15 +503,43 @@ export type AddressHistoryGraphEventUnlinkNodeDeleteFieldInput = {
   where?: InputMaybe<AddressHistoryGraphEventUnlinkNodeConnectionWhere>;
 };
 
+export type AddressHistoryGraphEventUnlinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<AddressHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
 export type AddressHistoryGraphEventUnlinkNodeFieldInput = {
   connect?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+};
+
+export type AddressHistoryGraphEventUnlinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventUnlinkNodeUpdateInput>;
+  where?: InputMaybe<AddressHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
+export type AddressHistoryGraphEventUnlinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<AddressHistoryGraphEventUnlinkNodeUpdateConnectionInput>;
 };
 
 export type AddressHistoryRelationship = {
   __typename?: 'AddressHistoryRelationship';
   cursor: Scalars['String']['output'];
   node: GraphEvent;
+};
+
+export type AddressHistoryUpdateInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<AddressHistoryGraphEventChangeNodeTypeUpdateFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<AddressHistoryGraphEventCreateNodeUpdateFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<AddressHistoryGraphEventDeleteNodesUpdateFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<AddressHistoryGraphEventLinkNodeUpdateFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<AddressHistoryGraphEventMergeNodesUpdateFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<AddressHistoryGraphEventRenameNodeUpdateFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<AddressHistoryGraphEventSplitNodesUpdateFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<AddressHistoryGraphEventUnlinkNodeUpdateFieldInput>>;
 };
 
 /** Fields to sort Addresses by. The order in which sorts are applied is not guaranteed when specifying many fields in one AddressSort object. */
@@ -370,6 +553,16 @@ export type AddressSort = {
   name?: InputMaybe<SortDirection>;
   peopleCount?: InputMaybe<SortDirection>;
   verified?: InputMaybe<SortDirection>;
+};
+
+export type AddressUpdateInput = {
+  deleted?: InputMaybe<BooleanScalarMutations>;
+  history?: InputMaybe<AddressHistoryUpdateInput>;
+  id?: InputMaybe<IdScalarMutations>;
+  name?: InputMaybe<StringScalarMutations>;
+  otherNames?: InputMaybe<ListStringMutations>;
+  tags?: InputMaybe<ListStringMutations>;
+  verified?: InputMaybe<BooleanScalarMutations>;
 };
 
 export type AddressWhere = {
@@ -531,6 +724,14 @@ export type CompanyAggregateNode = {
   name: StringAggregateSelection;
 };
 
+export type CompanyConnectInput = {
+  history?: InputMaybe<CompanyHistoryConnectInput>;
+};
+
+export type CompanyConnectWhere = {
+  node: CompanyWhere;
+};
+
 export type CompanyCreateInput = {
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   history?: InputMaybe<CompanyHistoryCreateInput>;
@@ -545,10 +746,25 @@ export type CompanyDeleteInput = {
   history?: InputMaybe<CompanyHistoryDeleteInput>;
 };
 
+export type CompanyDisconnectInput = {
+  history?: InputMaybe<CompanyHistoryDisconnectInput>;
+};
+
 export type CompanyEdge = {
   __typename?: 'CompanyEdge';
   cursor: Scalars['String']['output'];
   node: Company;
+};
+
+export type CompanyHistoryConnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<CompanyHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<CompanyHistoryGraphEventCreateNodeConnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<CompanyHistoryGraphEventLinkNodeConnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<CompanyHistoryGraphEventMergeNodesConnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<CompanyHistoryGraphEventRenameNodeConnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<CompanyHistoryGraphEventSplitNodesConnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<CompanyHistoryGraphEventUnlinkNodeConnectFieldInput>>;
 };
 
 export type CompanyHistoryConnection = {
@@ -572,7 +788,7 @@ export type CompanyHistoryConnectionFilters = {
 export type CompanyHistoryConnectionWhere = {
   GraphEventChangeNodeType?: InputMaybe<CompanyHistoryGraphEventChangeNodeTypeConnectionWhere>;
   GraphEventCreateNode?: InputMaybe<CompanyHistoryGraphEventCreateNodeConnectionWhere>;
-  GraphEventDeleteNode?: InputMaybe<CompanyHistoryGraphEventDeleteNodeConnectionWhere>;
+  GraphEventDeleteNodes?: InputMaybe<CompanyHistoryGraphEventDeleteNodesConnectionWhere>;
   GraphEventLinkNode?: InputMaybe<CompanyHistoryGraphEventLinkNodeConnectionWhere>;
   GraphEventMergeNodes?: InputMaybe<CompanyHistoryGraphEventMergeNodesConnectionWhere>;
   GraphEventRenameNode?: InputMaybe<CompanyHistoryGraphEventRenameNodeConnectionWhere>;
@@ -583,7 +799,7 @@ export type CompanyHistoryConnectionWhere = {
 export type CompanyHistoryCreateInput = {
   GraphEventChangeNodeType?: InputMaybe<CompanyHistoryGraphEventChangeNodeTypeFieldInput>;
   GraphEventCreateNode?: InputMaybe<CompanyHistoryGraphEventCreateNodeFieldInput>;
-  GraphEventDeleteNode?: InputMaybe<CompanyHistoryGraphEventDeleteNodeFieldInput>;
+  GraphEventDeleteNodes?: InputMaybe<CompanyHistoryGraphEventDeleteNodesFieldInput>;
   GraphEventLinkNode?: InputMaybe<CompanyHistoryGraphEventLinkNodeFieldInput>;
   GraphEventMergeNodes?: InputMaybe<CompanyHistoryGraphEventMergeNodesFieldInput>;
   GraphEventRenameNode?: InputMaybe<CompanyHistoryGraphEventRenameNodeFieldInput>;
@@ -594,12 +810,23 @@ export type CompanyHistoryCreateInput = {
 export type CompanyHistoryDeleteInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<CompanyHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<CompanyHistoryGraphEventCreateNodeDeleteFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeDeleteFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesDeleteFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<CompanyHistoryGraphEventLinkNodeDeleteFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<CompanyHistoryGraphEventMergeNodesDeleteFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<CompanyHistoryGraphEventRenameNodeDeleteFieldInput>>;
   GraphEventSplitNodes?: InputMaybe<Array<CompanyHistoryGraphEventSplitNodesDeleteFieldInput>>;
   GraphEventUnlinkNode?: InputMaybe<Array<CompanyHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+};
+
+export type CompanyHistoryDisconnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<CompanyHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<CompanyHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<CompanyHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<CompanyHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<CompanyHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<CompanyHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<CompanyHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
 };
 
 export type CompanyHistoryGraphEventChangeNodeTypeConnectFieldInput = {
@@ -685,46 +912,48 @@ export type CompanyHistoryGraphEventCreateNodeUpdateFieldInput = {
   update?: InputMaybe<CompanyHistoryGraphEventCreateNodeUpdateConnectionInput>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeConnectFieldInput = {
-  where?: InputMaybe<GraphEventDeleteNodeConnectWhere>;
+export type CompanyHistoryGraphEventDeleteNodesConnectFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesConnectInput>>;
+  where?: InputMaybe<GraphEventDeleteNodesConnectWhere>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeConnectionWhere = {
-  AND?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeConnectionWhere>>;
-  NOT?: InputMaybe<CompanyHistoryGraphEventDeleteNodeConnectionWhere>;
-  OR?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeConnectionWhere>>;
-  node?: InputMaybe<GraphEventDeleteNodeWhere>;
+export type CompanyHistoryGraphEventDeleteNodesConnectionWhere = {
+  AND?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesConnectionWhere>>;
+  NOT?: InputMaybe<CompanyHistoryGraphEventDeleteNodesConnectionWhere>;
+  OR?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesConnectionWhere>>;
+  node?: InputMaybe<GraphEventDeleteNodesWhere>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeCreateFieldInput = {
-  node: GraphEventDeleteNodeCreateInput;
+export type CompanyHistoryGraphEventDeleteNodesCreateFieldInput = {
+  node: GraphEventDeleteNodesCreateInput;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeDeleteFieldInput = {
-  delete?: InputMaybe<GraphEventDeleteNodeDeleteInput>;
-  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodeConnectionWhere>;
+export type CompanyHistoryGraphEventDeleteNodesDeleteFieldInput = {
+  delete?: InputMaybe<GraphEventDeleteNodesDeleteInput>;
+  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodesConnectionWhere>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeDisconnectFieldInput = {
-  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodeConnectionWhere>;
+export type CompanyHistoryGraphEventDeleteNodesDisconnectFieldInput = {
+  disconnect?: InputMaybe<GraphEventDeleteNodesDisconnectInput>;
+  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodesConnectionWhere>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeFieldInput = {
-  connect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeCreateFieldInput>>;
+export type CompanyHistoryGraphEventDeleteNodesFieldInput = {
+  connect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesCreateFieldInput>>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeUpdateConnectionInput = {
-  node?: InputMaybe<GraphEventDeleteNodeUpdateInput>;
-  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodeConnectionWhere>;
+export type CompanyHistoryGraphEventDeleteNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventDeleteNodesUpdateInput>;
+  where?: InputMaybe<CompanyHistoryGraphEventDeleteNodesConnectionWhere>;
 };
 
-export type CompanyHistoryGraphEventDeleteNodeUpdateFieldInput = {
-  connect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeCreateFieldInput>>;
-  delete?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeDeleteFieldInput>>;
-  disconnect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeDisconnectFieldInput>>;
-  update?: InputMaybe<CompanyHistoryGraphEventDeleteNodeUpdateConnectionInput>;
+export type CompanyHistoryGraphEventDeleteNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  update?: InputMaybe<CompanyHistoryGraphEventDeleteNodesUpdateConnectionInput>;
 };
 
 export type CompanyHistoryGraphEventLinkNodeConnectFieldInput = {
@@ -944,7 +1173,7 @@ export type CompanyHistoryRelationship = {
 export type CompanyHistoryUpdateInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<CompanyHistoryGraphEventChangeNodeTypeUpdateFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<CompanyHistoryGraphEventCreateNodeUpdateFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodeUpdateFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CompanyHistoryGraphEventDeleteNodesUpdateFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<CompanyHistoryGraphEventLinkNodeUpdateFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<CompanyHistoryGraphEventMergeNodesUpdateFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<CompanyHistoryGraphEventRenameNodeUpdateFieldInput>>;
@@ -1090,6 +1319,14 @@ export type CountryPeopleArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type CountryConnectInput = {
+  history?: InputMaybe<CountryHistoryConnectInput>;
+};
+
+export type CountryConnectWhere = {
+  node: CountryWhere;
+};
+
 export type CountryCreateInput = {
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   history?: InputMaybe<CountryHistoryCreateInput>;
@@ -1104,10 +1341,25 @@ export type CountryDeleteInput = {
   history?: InputMaybe<CountryHistoryDeleteInput>;
 };
 
+export type CountryDisconnectInput = {
+  history?: InputMaybe<CountryHistoryDisconnectInput>;
+};
+
 export type CountryEdge = {
   __typename?: 'CountryEdge';
   cursor: Scalars['String']['output'];
   node: Country;
+};
+
+export type CountryHistoryConnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeConnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeConnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesConnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeConnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesConnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeConnectFieldInput>>;
 };
 
 export type CountryHistoryConnection = {
@@ -1131,7 +1383,7 @@ export type CountryHistoryConnectionFilters = {
 export type CountryHistoryConnectionWhere = {
   GraphEventChangeNodeType?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeConnectionWhere>;
   GraphEventCreateNode?: InputMaybe<CountryHistoryGraphEventCreateNodeConnectionWhere>;
-  GraphEventDeleteNode?: InputMaybe<CountryHistoryGraphEventDeleteNodeConnectionWhere>;
+  GraphEventDeleteNodes?: InputMaybe<CountryHistoryGraphEventDeleteNodesConnectionWhere>;
   GraphEventLinkNode?: InputMaybe<CountryHistoryGraphEventLinkNodeConnectionWhere>;
   GraphEventMergeNodes?: InputMaybe<CountryHistoryGraphEventMergeNodesConnectionWhere>;
   GraphEventRenameNode?: InputMaybe<CountryHistoryGraphEventRenameNodeConnectionWhere>;
@@ -1142,7 +1394,7 @@ export type CountryHistoryConnectionWhere = {
 export type CountryHistoryCreateInput = {
   GraphEventChangeNodeType?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeFieldInput>;
   GraphEventCreateNode?: InputMaybe<CountryHistoryGraphEventCreateNodeFieldInput>;
-  GraphEventDeleteNode?: InputMaybe<CountryHistoryGraphEventDeleteNodeFieldInput>;
+  GraphEventDeleteNodes?: InputMaybe<CountryHistoryGraphEventDeleteNodesFieldInput>;
   GraphEventLinkNode?: InputMaybe<CountryHistoryGraphEventLinkNodeFieldInput>;
   GraphEventMergeNodes?: InputMaybe<CountryHistoryGraphEventMergeNodesFieldInput>;
   GraphEventRenameNode?: InputMaybe<CountryHistoryGraphEventRenameNodeFieldInput>;
@@ -1153,12 +1405,23 @@ export type CountryHistoryCreateInput = {
 export type CountryHistoryDeleteInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeDeleteFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodeDeleteFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesDeleteFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeDeleteFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesDeleteFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeDeleteFieldInput>>;
   GraphEventSplitNodes?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesDeleteFieldInput>>;
   GraphEventUnlinkNode?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+};
+
+export type CountryHistoryDisconnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
 };
 
 export type CountryHistoryGraphEventChangeNodeTypeConnectFieldInput = {
@@ -1180,9 +1443,26 @@ export type CountryHistoryGraphEventChangeNodeTypeDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventChangeNodeTypeDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventChangeNodeTypeFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventChangeNodeTypeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventChangeNodeTypeUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventChangeNodeTypeUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventChangeNodeTypeUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventCreateNodeConnectFieldInput = {
@@ -1205,34 +1485,70 @@ export type CountryHistoryGraphEventCreateNodeDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventCreateNodeDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventCreateNodeConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventCreateNodeFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeCreateFieldInput>>;
 };
 
-export type CountryHistoryGraphEventDeleteNodeConnectFieldInput = {
-  where?: InputMaybe<GraphEventDeleteNodeConnectWhere>;
+export type CountryHistoryGraphEventCreateNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventCreateNodeUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
-export type CountryHistoryGraphEventDeleteNodeConnectionWhere = {
-  AND?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodeConnectionWhere>>;
-  NOT?: InputMaybe<CountryHistoryGraphEventDeleteNodeConnectionWhere>;
-  OR?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodeConnectionWhere>>;
-  node?: InputMaybe<GraphEventDeleteNodeWhere>;
+export type CountryHistoryGraphEventCreateNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventCreateNodeUpdateConnectionInput>;
 };
 
-export type CountryHistoryGraphEventDeleteNodeCreateFieldInput = {
-  node: GraphEventDeleteNodeCreateInput;
+export type CountryHistoryGraphEventDeleteNodesConnectFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesConnectInput>>;
+  where?: InputMaybe<GraphEventDeleteNodesConnectWhere>;
 };
 
-export type CountryHistoryGraphEventDeleteNodeDeleteFieldInput = {
-  delete?: InputMaybe<GraphEventDeleteNodeDeleteInput>;
-  where?: InputMaybe<CountryHistoryGraphEventDeleteNodeConnectionWhere>;
+export type CountryHistoryGraphEventDeleteNodesConnectionWhere = {
+  AND?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesConnectionWhere>>;
+  NOT?: InputMaybe<CountryHistoryGraphEventDeleteNodesConnectionWhere>;
+  OR?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesConnectionWhere>>;
+  node?: InputMaybe<GraphEventDeleteNodesWhere>;
 };
 
-export type CountryHistoryGraphEventDeleteNodeFieldInput = {
-  connect?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodeCreateFieldInput>>;
+export type CountryHistoryGraphEventDeleteNodesCreateFieldInput = {
+  node: GraphEventDeleteNodesCreateInput;
+};
+
+export type CountryHistoryGraphEventDeleteNodesDeleteFieldInput = {
+  delete?: InputMaybe<GraphEventDeleteNodesDeleteInput>;
+  where?: InputMaybe<CountryHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventDeleteNodesDisconnectFieldInput = {
+  disconnect?: InputMaybe<GraphEventDeleteNodesDisconnectInput>;
+  where?: InputMaybe<CountryHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventDeleteNodesFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventDeleteNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventDeleteNodesUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventDeleteNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventDeleteNodesUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventLinkNodeConnectFieldInput = {
@@ -1255,9 +1571,26 @@ export type CountryHistoryGraphEventLinkNodeDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventLinkNodeConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventLinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventLinkNodeFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventLinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventLinkNodeUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventLinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventLinkNodeUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventMergeNodesConnectFieldInput = {
@@ -1279,9 +1612,26 @@ export type CountryHistoryGraphEventMergeNodesDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventMergeNodesConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventMergeNodesDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventMergeNodesFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventMergeNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventMergeNodesUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventMergeNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventMergeNodesUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventRenameNodeConnectFieldInput = {
@@ -1304,9 +1654,26 @@ export type CountryHistoryGraphEventRenameNodeDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventRenameNodeConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventRenameNodeDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventRenameNodeFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventRenameNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventRenameNodeUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventRenameNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventRenameNodeUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventSplitNodesConnectFieldInput = {
@@ -1328,9 +1695,26 @@ export type CountryHistoryGraphEventSplitNodesDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventSplitNodesConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventSplitNodesDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventSplitNodesFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventSplitNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventSplitNodesUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventSplitNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventSplitNodesUpdateConnectionInput>;
 };
 
 export type CountryHistoryGraphEventUnlinkNodeConnectFieldInput = {
@@ -1353,15 +1737,43 @@ export type CountryHistoryGraphEventUnlinkNodeDeleteFieldInput = {
   where?: InputMaybe<CountryHistoryGraphEventUnlinkNodeConnectionWhere>;
 };
 
+export type CountryHistoryGraphEventUnlinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<CountryHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
 export type CountryHistoryGraphEventUnlinkNodeFieldInput = {
   connect?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+};
+
+export type CountryHistoryGraphEventUnlinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventUnlinkNodeUpdateInput>;
+  where?: InputMaybe<CountryHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
+export type CountryHistoryGraphEventUnlinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<CountryHistoryGraphEventUnlinkNodeUpdateConnectionInput>;
 };
 
 export type CountryHistoryRelationship = {
   __typename?: 'CountryHistoryRelationship';
   cursor: Scalars['String']['output'];
   node: GraphEvent;
+};
+
+export type CountryHistoryUpdateInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<CountryHistoryGraphEventChangeNodeTypeUpdateFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<CountryHistoryGraphEventCreateNodeUpdateFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<CountryHistoryGraphEventDeleteNodesUpdateFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<CountryHistoryGraphEventLinkNodeUpdateFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<CountryHistoryGraphEventMergeNodesUpdateFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<CountryHistoryGraphEventRenameNodeUpdateFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<CountryHistoryGraphEventSplitNodesUpdateFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<CountryHistoryGraphEventUnlinkNodeUpdateFieldInput>>;
 };
 
 /** Fields to sort Countries by. The order in which sorts are applied is not guaranteed when specifying many fields in one CountrySort object. */
@@ -1375,6 +1787,16 @@ export type CountrySort = {
   name?: InputMaybe<SortDirection>;
   peopleCount?: InputMaybe<SortDirection>;
   verified?: InputMaybe<SortDirection>;
+};
+
+export type CountryUpdateInput = {
+  deleted?: InputMaybe<BooleanScalarMutations>;
+  history?: InputMaybe<CountryHistoryUpdateInput>;
+  id?: InputMaybe<IdScalarMutations>;
+  name?: InputMaybe<StringScalarMutations>;
+  otherNames?: InputMaybe<ListStringMutations>;
+  tags?: InputMaybe<ListStringMutations>;
+  verified?: InputMaybe<BooleanScalarMutations>;
 };
 
 export type CountryWhere = {
@@ -1486,7 +1908,16 @@ export type FloatScalarFilters = {
   lte?: InputMaybe<Scalars['Float']['input']>;
 };
 
-export type GraphEvent = GraphEventChangeNodeType | GraphEventCreateNode | GraphEventDeleteNode | GraphEventLinkNode | GraphEventMergeNodes | GraphEventRenameNode | GraphEventSplitNodes | GraphEventUnlinkNode;
+/** Float mutations */
+export type FloatScalarMutations = {
+  add?: InputMaybe<Scalars['Float']['input']>;
+  divide?: InputMaybe<Scalars['Float']['input']>;
+  multiply?: InputMaybe<Scalars['Float']['input']>;
+  set?: InputMaybe<Scalars['Float']['input']>;
+  subtract?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type GraphEvent = GraphEventChangeNodeType | GraphEventCreateNode | GraphEventDeleteNodes | GraphEventLinkNode | GraphEventMergeNodes | GraphEventRenameNode | GraphEventSplitNodes | GraphEventUnlinkNode;
 
 export type GraphEventChangeNodeType = {
   __typename?: 'GraphEventChangeNodeType';
@@ -1751,181 +2182,359 @@ export type GraphEventCreateNodeWhere = {
   userId?: InputMaybe<StringScalarFilters>;
 };
 
-export type GraphEventDeleteNode = {
-  __typename?: 'GraphEventDeleteNode';
+export type GraphEventDeleteNodes = {
+  __typename?: 'GraphEventDeleteNodes';
   date: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
-  node?: Maybe<NodeItem>;
-  nodeConnection: GraphEventDeleteNodeNodeConnection;
+  nodes: Array<NodeItem>;
+  nodesConnection: GraphEventDeleteNodesNodesConnection;
   userId: Scalars['String']['output'];
 };
 
-export type GraphEventDeleteNodeConnectWhere = {
-  node: GraphEventDeleteNodeWhere;
+
+export type GraphEventDeleteNodesNodesArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  where?: InputMaybe<NodeItemWhere>;
 };
 
-export type GraphEventDeleteNodeCreateInput = {
+
+export type GraphEventDeleteNodesNodesConnectionArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesConnectInput = {
+  nodes?: InputMaybe<GraphEventDeleteNodesNodesConnectInput>;
+};
+
+export type GraphEventDeleteNodesConnectWhere = {
+  node: GraphEventDeleteNodesWhere;
+};
+
+export type GraphEventDeleteNodesCreateInput = {
   date: Scalars['DateTime']['input'];
   id: Scalars['ID']['input'];
-  node?: InputMaybe<GraphEventDeleteNodeNodeCreateInput>;
+  nodes?: InputMaybe<GraphEventDeleteNodesNodesCreateInput>;
   userId: Scalars['String']['input'];
 };
 
-export type GraphEventDeleteNodeDeleteInput = {
-  node?: InputMaybe<GraphEventDeleteNodeNodeDeleteInput>;
+export type GraphEventDeleteNodesDeleteInput = {
+  nodes?: InputMaybe<GraphEventDeleteNodesNodesDeleteInput>;
 };
 
-export type GraphEventDeleteNodeNodeAddressConnectionWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeNodeAddressConnectionWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeNodeAddressConnectionWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeNodeAddressConnectionWhere>>;
+export type GraphEventDeleteNodesDisconnectInput = {
+  nodes?: InputMaybe<GraphEventDeleteNodesNodesDisconnectInput>;
+};
+
+export type GraphEventDeleteNodesNodesAddressConnectFieldInput = {
+  connect?: InputMaybe<Array<AddressConnectInput>>;
+  where?: InputMaybe<AddressConnectWhere>;
+};
+
+export type GraphEventDeleteNodesNodesAddressConnectionWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressConnectionWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesNodesAddressConnectionWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressConnectionWhere>>;
   node?: InputMaybe<AddressWhere>;
 };
 
-export type GraphEventDeleteNodeNodeAddressCreateFieldInput = {
+export type GraphEventDeleteNodesNodesAddressCreateFieldInput = {
   node: AddressCreateInput;
 };
 
-export type GraphEventDeleteNodeNodeAddressDeleteFieldInput = {
+export type GraphEventDeleteNodesNodesAddressDeleteFieldInput = {
   delete?: InputMaybe<AddressDeleteInput>;
-  where?: InputMaybe<GraphEventDeleteNodeNodeAddressConnectionWhere>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesAddressConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeAddressFieldInput = {
-  create?: InputMaybe<GraphEventDeleteNodeNodeAddressCreateFieldInput>;
+export type GraphEventDeleteNodesNodesAddressDisconnectFieldInput = {
+  disconnect?: InputMaybe<AddressDisconnectInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesAddressConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCompanyConnectionWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeNodeCompanyConnectionWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeNodeCompanyConnectionWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeNodeCompanyConnectionWhere>>;
+export type GraphEventDeleteNodesNodesAddressFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressCreateFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesAddressUpdateConnectionInput = {
+  node?: InputMaybe<AddressUpdateInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesAddressConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesNodesAddressUpdateFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressCreateFieldInput>>;
+  delete?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressDisconnectFieldInput>>;
+  update?: InputMaybe<GraphEventDeleteNodesNodesAddressUpdateConnectionInput>;
+};
+
+export type GraphEventDeleteNodesNodesCompanyConnectFieldInput = {
+  connect?: InputMaybe<Array<CompanyConnectInput>>;
+  where?: InputMaybe<CompanyConnectWhere>;
+};
+
+export type GraphEventDeleteNodesNodesCompanyConnectionWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyConnectionWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesNodesCompanyConnectionWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyConnectionWhere>>;
   node?: InputMaybe<CompanyWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCompanyCreateFieldInput = {
+export type GraphEventDeleteNodesNodesCompanyCreateFieldInput = {
   node: CompanyCreateInput;
 };
 
-export type GraphEventDeleteNodeNodeCompanyDeleteFieldInput = {
+export type GraphEventDeleteNodesNodesCompanyDeleteFieldInput = {
   delete?: InputMaybe<CompanyDeleteInput>;
-  where?: InputMaybe<GraphEventDeleteNodeNodeCompanyConnectionWhere>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCompanyConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCompanyFieldInput = {
-  create?: InputMaybe<GraphEventDeleteNodeNodeCompanyCreateFieldInput>;
+export type GraphEventDeleteNodesNodesCompanyDisconnectFieldInput = {
+  disconnect?: InputMaybe<CompanyDisconnectInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCompanyConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeConnection = {
-  __typename?: 'GraphEventDeleteNodeNodeConnection';
-  edges: Array<GraphEventDeleteNodeNodeRelationship>;
+export type GraphEventDeleteNodesNodesCompanyFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyCreateFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesCompanyUpdateConnectionInput = {
+  node?: InputMaybe<CompanyUpdateInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCompanyConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesNodesCompanyUpdateFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyCreateFieldInput>>;
+  delete?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyDisconnectFieldInput>>;
+  update?: InputMaybe<GraphEventDeleteNodesNodesCompanyUpdateConnectionInput>;
+};
+
+export type GraphEventDeleteNodesNodesConnectInput = {
+  Address?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressConnectFieldInput>>;
+  Company?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyConnectFieldInput>>;
+  Country?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryConnectFieldInput>>;
+  Message?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageConnectFieldInput>>;
+  Person?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonConnectFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesConnection = {
+  __typename?: 'GraphEventDeleteNodesNodesConnection';
+  edges: Array<GraphEventDeleteNodesNodesRelationship>;
   pageInfo: PageInfo;
   totalCount: Scalars['Int']['output'];
 };
 
-export type GraphEventDeleteNodeNodeConnectionWhere = {
-  Address?: InputMaybe<GraphEventDeleteNodeNodeAddressConnectionWhere>;
-  Company?: InputMaybe<GraphEventDeleteNodeNodeCompanyConnectionWhere>;
-  Country?: InputMaybe<GraphEventDeleteNodeNodeCountryConnectionWhere>;
-  Message?: InputMaybe<GraphEventDeleteNodeNodeMessageConnectionWhere>;
-  Person?: InputMaybe<GraphEventDeleteNodeNodePersonConnectionWhere>;
+export type GraphEventDeleteNodesNodesConnectionFilters = {
+  /** Return GraphEventDeleteNodes where all of the related GraphEventDeleteNodesNodesConnections match this filter */
+  all?: InputMaybe<GraphEventDeleteNodesNodesConnectionWhere>;
+  /** Return GraphEventDeleteNodes where none of the related GraphEventDeleteNodesNodesConnections match this filter */
+  none?: InputMaybe<GraphEventDeleteNodesNodesConnectionWhere>;
+  /** Return GraphEventDeleteNodes where one of the related GraphEventDeleteNodesNodesConnections match this filter */
+  single?: InputMaybe<GraphEventDeleteNodesNodesConnectionWhere>;
+  /** Return GraphEventDeleteNodes where some of the related GraphEventDeleteNodesNodesConnections match this filter */
+  some?: InputMaybe<GraphEventDeleteNodesNodesConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCountryConnectionWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeNodeCountryConnectionWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeNodeCountryConnectionWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeNodeCountryConnectionWhere>>;
+export type GraphEventDeleteNodesNodesConnectionWhere = {
+  Address?: InputMaybe<GraphEventDeleteNodesNodesAddressConnectionWhere>;
+  Company?: InputMaybe<GraphEventDeleteNodesNodesCompanyConnectionWhere>;
+  Country?: InputMaybe<GraphEventDeleteNodesNodesCountryConnectionWhere>;
+  Message?: InputMaybe<GraphEventDeleteNodesNodesMessageConnectionWhere>;
+  Person?: InputMaybe<GraphEventDeleteNodesNodesPersonConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesNodesCountryConnectFieldInput = {
+  connect?: InputMaybe<Array<CountryConnectInput>>;
+  where?: InputMaybe<CountryConnectWhere>;
+};
+
+export type GraphEventDeleteNodesNodesCountryConnectionWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryConnectionWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesNodesCountryConnectionWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryConnectionWhere>>;
   node?: InputMaybe<CountryWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCountryCreateFieldInput = {
+export type GraphEventDeleteNodesNodesCountryCreateFieldInput = {
   node: CountryCreateInput;
 };
 
-export type GraphEventDeleteNodeNodeCountryDeleteFieldInput = {
+export type GraphEventDeleteNodesNodesCountryDeleteFieldInput = {
   delete?: InputMaybe<CountryDeleteInput>;
-  where?: InputMaybe<GraphEventDeleteNodeNodeCountryConnectionWhere>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCountryConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCountryFieldInput = {
-  create?: InputMaybe<GraphEventDeleteNodeNodeCountryCreateFieldInput>;
+export type GraphEventDeleteNodesNodesCountryDisconnectFieldInput = {
+  disconnect?: InputMaybe<CountryDisconnectInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCountryConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeCreateInput = {
-  Address?: InputMaybe<GraphEventDeleteNodeNodeAddressFieldInput>;
-  Company?: InputMaybe<GraphEventDeleteNodeNodeCompanyFieldInput>;
-  Country?: InputMaybe<GraphEventDeleteNodeNodeCountryFieldInput>;
-  Message?: InputMaybe<GraphEventDeleteNodeNodeMessageFieldInput>;
-  Person?: InputMaybe<GraphEventDeleteNodeNodePersonFieldInput>;
+export type GraphEventDeleteNodesNodesCountryFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryCreateFieldInput>>;
 };
 
-export type GraphEventDeleteNodeNodeDeleteInput = {
-  Address?: InputMaybe<GraphEventDeleteNodeNodeAddressDeleteFieldInput>;
-  Company?: InputMaybe<GraphEventDeleteNodeNodeCompanyDeleteFieldInput>;
-  Country?: InputMaybe<GraphEventDeleteNodeNodeCountryDeleteFieldInput>;
-  Message?: InputMaybe<GraphEventDeleteNodeNodeMessageDeleteFieldInput>;
-  Person?: InputMaybe<GraphEventDeleteNodeNodePersonDeleteFieldInput>;
+export type GraphEventDeleteNodesNodesCountryUpdateConnectionInput = {
+  node?: InputMaybe<CountryUpdateInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesCountryConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeMessageConnectionWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeNodeMessageConnectionWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeNodeMessageConnectionWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeNodeMessageConnectionWhere>>;
+export type GraphEventDeleteNodesNodesCountryUpdateFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryCreateFieldInput>>;
+  delete?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryDisconnectFieldInput>>;
+  update?: InputMaybe<GraphEventDeleteNodesNodesCountryUpdateConnectionInput>;
+};
+
+export type GraphEventDeleteNodesNodesCreateInput = {
+  Address?: InputMaybe<GraphEventDeleteNodesNodesAddressFieldInput>;
+  Company?: InputMaybe<GraphEventDeleteNodesNodesCompanyFieldInput>;
+  Country?: InputMaybe<GraphEventDeleteNodesNodesCountryFieldInput>;
+  Message?: InputMaybe<GraphEventDeleteNodesNodesMessageFieldInput>;
+  Person?: InputMaybe<GraphEventDeleteNodesNodesPersonFieldInput>;
+};
+
+export type GraphEventDeleteNodesNodesDeleteInput = {
+  Address?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressDeleteFieldInput>>;
+  Company?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyDeleteFieldInput>>;
+  Country?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryDeleteFieldInput>>;
+  Message?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageDeleteFieldInput>>;
+  Person?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonDeleteFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesDisconnectInput = {
+  Address?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressDisconnectFieldInput>>;
+  Company?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyDisconnectFieldInput>>;
+  Country?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryDisconnectFieldInput>>;
+  Message?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageDisconnectFieldInput>>;
+  Person?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonDisconnectFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesMessageConnectFieldInput = {
+  connect?: InputMaybe<Array<MessageConnectInput>>;
+  where?: InputMaybe<MessageConnectWhere>;
+};
+
+export type GraphEventDeleteNodesNodesMessageConnectionWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageConnectionWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesNodesMessageConnectionWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageConnectionWhere>>;
   node?: InputMaybe<MessageWhere>;
 };
 
-export type GraphEventDeleteNodeNodeMessageCreateFieldInput = {
+export type GraphEventDeleteNodesNodesMessageCreateFieldInput = {
   node: MessageCreateInput;
 };
 
-export type GraphEventDeleteNodeNodeMessageDeleteFieldInput = {
+export type GraphEventDeleteNodesNodesMessageDeleteFieldInput = {
   delete?: InputMaybe<MessageDeleteInput>;
-  where?: InputMaybe<GraphEventDeleteNodeNodeMessageConnectionWhere>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesMessageConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeMessageFieldInput = {
-  create?: InputMaybe<GraphEventDeleteNodeNodeMessageCreateFieldInput>;
+export type GraphEventDeleteNodesNodesMessageDisconnectFieldInput = {
+  disconnect?: InputMaybe<MessageDisconnectInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesMessageConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodePersonConnectionWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeNodePersonConnectionWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeNodePersonConnectionWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeNodePersonConnectionWhere>>;
+export type GraphEventDeleteNodesNodesMessageFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageCreateFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesMessageUpdateConnectionInput = {
+  node?: InputMaybe<MessageUpdateInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesMessageConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesNodesMessageUpdateFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageCreateFieldInput>>;
+  delete?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageDisconnectFieldInput>>;
+  update?: InputMaybe<GraphEventDeleteNodesNodesMessageUpdateConnectionInput>;
+};
+
+export type GraphEventDeleteNodesNodesPersonConnectFieldInput = {
+  connect?: InputMaybe<Array<PersonConnectInput>>;
+  where?: InputMaybe<PersonConnectWhere>;
+};
+
+export type GraphEventDeleteNodesNodesPersonConnectionWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonConnectionWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesNodesPersonConnectionWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonConnectionWhere>>;
   node?: InputMaybe<PersonWhere>;
 };
 
-export type GraphEventDeleteNodeNodePersonCreateFieldInput = {
+export type GraphEventDeleteNodesNodesPersonCreateFieldInput = {
   node: PersonCreateInput;
 };
 
-export type GraphEventDeleteNodeNodePersonDeleteFieldInput = {
+export type GraphEventDeleteNodesNodesPersonDeleteFieldInput = {
   delete?: InputMaybe<PersonDeleteInput>;
-  where?: InputMaybe<GraphEventDeleteNodeNodePersonConnectionWhere>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesPersonConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodePersonFieldInput = {
-  create?: InputMaybe<GraphEventDeleteNodeNodePersonCreateFieldInput>;
+export type GraphEventDeleteNodesNodesPersonDisconnectFieldInput = {
+  disconnect?: InputMaybe<PersonDisconnectInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesPersonConnectionWhere>;
 };
 
-export type GraphEventDeleteNodeNodeRelationship = {
-  __typename?: 'GraphEventDeleteNodeNodeRelationship';
+export type GraphEventDeleteNodesNodesPersonFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonCreateFieldInput>>;
+};
+
+export type GraphEventDeleteNodesNodesPersonUpdateConnectionInput = {
+  node?: InputMaybe<PersonUpdateInput>;
+  where?: InputMaybe<GraphEventDeleteNodesNodesPersonConnectionWhere>;
+};
+
+export type GraphEventDeleteNodesNodesPersonUpdateFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonConnectFieldInput>>;
+  create?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonCreateFieldInput>>;
+  delete?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonDisconnectFieldInput>>;
+  update?: InputMaybe<GraphEventDeleteNodesNodesPersonUpdateConnectionInput>;
+};
+
+export type GraphEventDeleteNodesNodesRelationship = {
+  __typename?: 'GraphEventDeleteNodesNodesRelationship';
   cursor: Scalars['String']['output'];
   node: NodeItem;
 };
 
-export type GraphEventDeleteNodeUpdateInput = {
+export type GraphEventDeleteNodesNodesUpdateInput = {
+  Address?: InputMaybe<Array<GraphEventDeleteNodesNodesAddressUpdateFieldInput>>;
+  Company?: InputMaybe<Array<GraphEventDeleteNodesNodesCompanyUpdateFieldInput>>;
+  Country?: InputMaybe<Array<GraphEventDeleteNodesNodesCountryUpdateFieldInput>>;
+  Message?: InputMaybe<Array<GraphEventDeleteNodesNodesMessageUpdateFieldInput>>;
+  Person?: InputMaybe<Array<GraphEventDeleteNodesNodesPersonUpdateFieldInput>>;
+};
+
+export type GraphEventDeleteNodesUpdateInput = {
   date?: InputMaybe<DateTimeScalarMutations>;
   id?: InputMaybe<IdScalarMutations>;
+  nodes?: InputMaybe<GraphEventDeleteNodesNodesUpdateInput>;
   userId?: InputMaybe<StringScalarMutations>;
 };
 
-export type GraphEventDeleteNodeWhere = {
-  AND?: InputMaybe<Array<GraphEventDeleteNodeWhere>>;
-  NOT?: InputMaybe<GraphEventDeleteNodeWhere>;
-  OR?: InputMaybe<Array<GraphEventDeleteNodeWhere>>;
+export type GraphEventDeleteNodesWhere = {
+  AND?: InputMaybe<Array<GraphEventDeleteNodesWhere>>;
+  NOT?: InputMaybe<GraphEventDeleteNodesWhere>;
+  OR?: InputMaybe<Array<GraphEventDeleteNodesWhere>>;
   date?: InputMaybe<DateTimeScalarFilters>;
   id?: InputMaybe<IdScalarFilters>;
-  node?: InputMaybe<NodeItemWhere>;
-  nodeConnection?: InputMaybe<GraphEventDeleteNodeNodeConnectionWhere>;
+  nodes?: InputMaybe<NodeItemRelationshipFilters>;
+  nodesConnection?: InputMaybe<GraphEventDeleteNodesNodesConnectionFilters>;
   userId?: InputMaybe<StringScalarFilters>;
 };
 
@@ -2631,7 +3240,7 @@ export type GraphEventUnlinkNodeWhere = {
 export type GraphEventWhere = {
   GraphEventChangeNodeType?: InputMaybe<GraphEventChangeNodeTypeWhere>;
   GraphEventCreateNode?: InputMaybe<GraphEventCreateNodeWhere>;
-  GraphEventDeleteNode?: InputMaybe<GraphEventDeleteNodeWhere>;
+  GraphEventDeleteNodes?: InputMaybe<GraphEventDeleteNodesWhere>;
   GraphEventLinkNode?: InputMaybe<GraphEventLinkNodeWhere>;
   GraphEventMergeNodes?: InputMaybe<GraphEventMergeNodesWhere>;
   GraphEventRenameNode?: InputMaybe<GraphEventRenameNodeWhere>;
@@ -2706,6 +3315,13 @@ export type IntScalarFilters = {
   in?: InputMaybe<Array<Scalars['Int']['input']>>;
   lt?: InputMaybe<Scalars['Int']['input']>;
   lte?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** Int mutations */
+export type IntScalarMutations = {
+  add?: InputMaybe<Scalars['Int']['input']>;
+  set?: InputMaybe<Scalars['Int']['input']>;
+  subtract?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type KeywordsFilter = {
@@ -2791,6 +3407,14 @@ export type MessagePeopleArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type MessageConnectInput = {
+  history?: InputMaybe<MessageHistoryConnectInput>;
+};
+
+export type MessageConnectWhere = {
+  node: MessageWhere;
+};
+
 export type MessageCreateInput = {
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   filename: Scalars['String']['input'];
@@ -2812,10 +3436,25 @@ export type MessageDeleteInput = {
   history?: InputMaybe<MessageHistoryDeleteInput>;
 };
 
+export type MessageDisconnectInput = {
+  history?: InputMaybe<MessageHistoryDisconnectInput>;
+};
+
 export type MessageEdge = {
   __typename?: 'MessageEdge';
   cursor: Scalars['String']['output'];
   node: Message;
+};
+
+export type MessageHistoryConnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeConnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeConnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesConnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeConnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesConnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeConnectFieldInput>>;
 };
 
 export type MessageHistoryConnection = {
@@ -2839,7 +3478,7 @@ export type MessageHistoryConnectionFilters = {
 export type MessageHistoryConnectionWhere = {
   GraphEventChangeNodeType?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeConnectionWhere>;
   GraphEventCreateNode?: InputMaybe<MessageHistoryGraphEventCreateNodeConnectionWhere>;
-  GraphEventDeleteNode?: InputMaybe<MessageHistoryGraphEventDeleteNodeConnectionWhere>;
+  GraphEventDeleteNodes?: InputMaybe<MessageHistoryGraphEventDeleteNodesConnectionWhere>;
   GraphEventLinkNode?: InputMaybe<MessageHistoryGraphEventLinkNodeConnectionWhere>;
   GraphEventMergeNodes?: InputMaybe<MessageHistoryGraphEventMergeNodesConnectionWhere>;
   GraphEventRenameNode?: InputMaybe<MessageHistoryGraphEventRenameNodeConnectionWhere>;
@@ -2850,7 +3489,7 @@ export type MessageHistoryConnectionWhere = {
 export type MessageHistoryCreateInput = {
   GraphEventChangeNodeType?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeFieldInput>;
   GraphEventCreateNode?: InputMaybe<MessageHistoryGraphEventCreateNodeFieldInput>;
-  GraphEventDeleteNode?: InputMaybe<MessageHistoryGraphEventDeleteNodeFieldInput>;
+  GraphEventDeleteNodes?: InputMaybe<MessageHistoryGraphEventDeleteNodesFieldInput>;
   GraphEventLinkNode?: InputMaybe<MessageHistoryGraphEventLinkNodeFieldInput>;
   GraphEventMergeNodes?: InputMaybe<MessageHistoryGraphEventMergeNodesFieldInput>;
   GraphEventRenameNode?: InputMaybe<MessageHistoryGraphEventRenameNodeFieldInput>;
@@ -2861,12 +3500,23 @@ export type MessageHistoryCreateInput = {
 export type MessageHistoryDeleteInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeDeleteFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodeDeleteFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesDeleteFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeDeleteFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesDeleteFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeDeleteFieldInput>>;
   GraphEventSplitNodes?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesDeleteFieldInput>>;
   GraphEventUnlinkNode?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+};
+
+export type MessageHistoryDisconnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
 };
 
 export type MessageHistoryGraphEventChangeNodeTypeConnectFieldInput = {
@@ -2888,9 +3538,26 @@ export type MessageHistoryGraphEventChangeNodeTypeDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventChangeNodeTypeDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventChangeNodeTypeFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventChangeNodeTypeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventChangeNodeTypeUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventChangeNodeTypeUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventChangeNodeTypeUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventCreateNodeConnectFieldInput = {
@@ -2913,34 +3580,70 @@ export type MessageHistoryGraphEventCreateNodeDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventCreateNodeDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventCreateNodeConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventCreateNodeFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeCreateFieldInput>>;
 };
 
-export type MessageHistoryGraphEventDeleteNodeConnectFieldInput = {
-  where?: InputMaybe<GraphEventDeleteNodeConnectWhere>;
+export type MessageHistoryGraphEventCreateNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventCreateNodeUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
-export type MessageHistoryGraphEventDeleteNodeConnectionWhere = {
-  AND?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodeConnectionWhere>>;
-  NOT?: InputMaybe<MessageHistoryGraphEventDeleteNodeConnectionWhere>;
-  OR?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodeConnectionWhere>>;
-  node?: InputMaybe<GraphEventDeleteNodeWhere>;
+export type MessageHistoryGraphEventCreateNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventCreateNodeUpdateConnectionInput>;
 };
 
-export type MessageHistoryGraphEventDeleteNodeCreateFieldInput = {
-  node: GraphEventDeleteNodeCreateInput;
+export type MessageHistoryGraphEventDeleteNodesConnectFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesConnectInput>>;
+  where?: InputMaybe<GraphEventDeleteNodesConnectWhere>;
 };
 
-export type MessageHistoryGraphEventDeleteNodeDeleteFieldInput = {
-  delete?: InputMaybe<GraphEventDeleteNodeDeleteInput>;
-  where?: InputMaybe<MessageHistoryGraphEventDeleteNodeConnectionWhere>;
+export type MessageHistoryGraphEventDeleteNodesConnectionWhere = {
+  AND?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesConnectionWhere>>;
+  NOT?: InputMaybe<MessageHistoryGraphEventDeleteNodesConnectionWhere>;
+  OR?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesConnectionWhere>>;
+  node?: InputMaybe<GraphEventDeleteNodesWhere>;
 };
 
-export type MessageHistoryGraphEventDeleteNodeFieldInput = {
-  connect?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodeCreateFieldInput>>;
+export type MessageHistoryGraphEventDeleteNodesCreateFieldInput = {
+  node: GraphEventDeleteNodesCreateInput;
+};
+
+export type MessageHistoryGraphEventDeleteNodesDeleteFieldInput = {
+  delete?: InputMaybe<GraphEventDeleteNodesDeleteInput>;
+  where?: InputMaybe<MessageHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventDeleteNodesDisconnectFieldInput = {
+  disconnect?: InputMaybe<GraphEventDeleteNodesDisconnectInput>;
+  where?: InputMaybe<MessageHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventDeleteNodesFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventDeleteNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventDeleteNodesUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventDeleteNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventDeleteNodesUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventLinkNodeConnectFieldInput = {
@@ -2963,9 +3666,26 @@ export type MessageHistoryGraphEventLinkNodeDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventLinkNodeConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventLinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventLinkNodeFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventLinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventLinkNodeUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventLinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventLinkNodeUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventMergeNodesConnectFieldInput = {
@@ -2987,9 +3707,26 @@ export type MessageHistoryGraphEventMergeNodesDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventMergeNodesConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventMergeNodesDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventMergeNodesFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventMergeNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventMergeNodesUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventMergeNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventMergeNodesUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventRenameNodeConnectFieldInput = {
@@ -3012,9 +3749,26 @@ export type MessageHistoryGraphEventRenameNodeDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventRenameNodeConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventRenameNodeDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventRenameNodeFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventRenameNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventRenameNodeUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventRenameNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventRenameNodeUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventSplitNodesConnectFieldInput = {
@@ -3036,9 +3790,26 @@ export type MessageHistoryGraphEventSplitNodesDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventSplitNodesConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventSplitNodesDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventSplitNodesFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventSplitNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventSplitNodesUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventSplitNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventSplitNodesUpdateConnectionInput>;
 };
 
 export type MessageHistoryGraphEventUnlinkNodeConnectFieldInput = {
@@ -3061,15 +3832,43 @@ export type MessageHistoryGraphEventUnlinkNodeDeleteFieldInput = {
   where?: InputMaybe<MessageHistoryGraphEventUnlinkNodeConnectionWhere>;
 };
 
+export type MessageHistoryGraphEventUnlinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<MessageHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
 export type MessageHistoryGraphEventUnlinkNodeFieldInput = {
   connect?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+};
+
+export type MessageHistoryGraphEventUnlinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventUnlinkNodeUpdateInput>;
+  where?: InputMaybe<MessageHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
+export type MessageHistoryGraphEventUnlinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<MessageHistoryGraphEventUnlinkNodeUpdateConnectionInput>;
 };
 
 export type MessageHistoryRelationship = {
   __typename?: 'MessageHistoryRelationship';
   cursor: Scalars['String']['output'];
   node: GraphEvent;
+};
+
+export type MessageHistoryUpdateInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<MessageHistoryGraphEventChangeNodeTypeUpdateFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<MessageHistoryGraphEventCreateNodeUpdateFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<MessageHistoryGraphEventDeleteNodesUpdateFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<MessageHistoryGraphEventLinkNodeUpdateFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<MessageHistoryGraphEventMergeNodesUpdateFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<MessageHistoryGraphEventRenameNodeUpdateFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<MessageHistoryGraphEventSplitNodesUpdateFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<MessageHistoryGraphEventUnlinkNodeUpdateFieldInput>>;
 };
 
 /** Fields to sort Messages by. The order in which sorts are applied is not guaranteed when specifying many fields in one MessageSort object. */
@@ -3088,6 +3887,23 @@ export type MessageSort = {
   raw_message?: InputMaybe<SortDirection>;
   verified?: InputMaybe<SortDirection>;
   year?: InputMaybe<SortDirection>;
+};
+
+export type MessageUpdateInput = {
+  deleted?: InputMaybe<BooleanScalarMutations>;
+  filename?: InputMaybe<StringScalarMutations>;
+  history?: InputMaybe<MessageHistoryUpdateInput>;
+  id?: InputMaybe<IdScalarMutations>;
+  message?: InputMaybe<StringScalarMutations>;
+  pageNumber?: InputMaybe<FloatScalarMutations>;
+  raw_address?: InputMaybe<StringScalarMutations>;
+  raw_company?: InputMaybe<StringScalarMutations>;
+  raw_countries?: InputMaybe<ListStringMutations>;
+  raw_message?: InputMaybe<StringScalarMutations>;
+  raw_people?: InputMaybe<ListStringMutations>;
+  tags?: InputMaybe<ListStringMutations>;
+  verified?: InputMaybe<BooleanScalarMutations>;
+  year?: InputMaybe<IntScalarMutations>;
 };
 
 export type MessageWhere = {
@@ -3260,6 +4076,17 @@ export type NodeIdentification = {
 
 export type NodeItem = Address | Company | Country | Message | Person;
 
+export type NodeItemRelationshipFilters = {
+  /** Filter type where all of the related NodeItems match this filter */
+  all?: InputMaybe<NodeItemWhere>;
+  /** Filter type where none of the related NodeItems match this filter */
+  none?: InputMaybe<NodeItemWhere>;
+  /** Filter type where one of the related NodeItems match this filter */
+  single?: InputMaybe<NodeItemWhere>;
+  /** Filter type where some of the related NodeItems match this filter */
+  some?: InputMaybe<NodeItemWhere>;
+};
+
 export type NodeItemWhere = {
   Address?: InputMaybe<AddressWhere>;
   Company?: InputMaybe<CompanyWhere>;
@@ -3366,6 +4193,14 @@ export type PersonPeopleArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type PersonConnectInput = {
+  history?: InputMaybe<PersonHistoryConnectInput>;
+};
+
+export type PersonConnectWhere = {
+  node: PersonWhere;
+};
+
 export type PersonCreateInput = {
   deleted?: InputMaybe<Scalars['Boolean']['input']>;
   history?: InputMaybe<PersonHistoryCreateInput>;
@@ -3380,10 +4215,25 @@ export type PersonDeleteInput = {
   history?: InputMaybe<PersonHistoryDeleteInput>;
 };
 
+export type PersonDisconnectInput = {
+  history?: InputMaybe<PersonHistoryDisconnectInput>;
+};
+
 export type PersonEdge = {
   __typename?: 'PersonEdge';
   cursor: Scalars['String']['output'];
   node: Person;
+};
+
+export type PersonHistoryConnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeConnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeConnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesConnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeConnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesConnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeConnectFieldInput>>;
 };
 
 export type PersonHistoryConnection = {
@@ -3407,7 +4257,7 @@ export type PersonHistoryConnectionFilters = {
 export type PersonHistoryConnectionWhere = {
   GraphEventChangeNodeType?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeConnectionWhere>;
   GraphEventCreateNode?: InputMaybe<PersonHistoryGraphEventCreateNodeConnectionWhere>;
-  GraphEventDeleteNode?: InputMaybe<PersonHistoryGraphEventDeleteNodeConnectionWhere>;
+  GraphEventDeleteNodes?: InputMaybe<PersonHistoryGraphEventDeleteNodesConnectionWhere>;
   GraphEventLinkNode?: InputMaybe<PersonHistoryGraphEventLinkNodeConnectionWhere>;
   GraphEventMergeNodes?: InputMaybe<PersonHistoryGraphEventMergeNodesConnectionWhere>;
   GraphEventRenameNode?: InputMaybe<PersonHistoryGraphEventRenameNodeConnectionWhere>;
@@ -3418,7 +4268,7 @@ export type PersonHistoryConnectionWhere = {
 export type PersonHistoryCreateInput = {
   GraphEventChangeNodeType?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeFieldInput>;
   GraphEventCreateNode?: InputMaybe<PersonHistoryGraphEventCreateNodeFieldInput>;
-  GraphEventDeleteNode?: InputMaybe<PersonHistoryGraphEventDeleteNodeFieldInput>;
+  GraphEventDeleteNodes?: InputMaybe<PersonHistoryGraphEventDeleteNodesFieldInput>;
   GraphEventLinkNode?: InputMaybe<PersonHistoryGraphEventLinkNodeFieldInput>;
   GraphEventMergeNodes?: InputMaybe<PersonHistoryGraphEventMergeNodesFieldInput>;
   GraphEventRenameNode?: InputMaybe<PersonHistoryGraphEventRenameNodeFieldInput>;
@@ -3429,12 +4279,23 @@ export type PersonHistoryCreateInput = {
 export type PersonHistoryDeleteInput = {
   GraphEventChangeNodeType?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
   GraphEventCreateNode?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeDeleteFieldInput>>;
-  GraphEventDeleteNode?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodeDeleteFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesDeleteFieldInput>>;
   GraphEventLinkNode?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeDeleteFieldInput>>;
   GraphEventMergeNodes?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesDeleteFieldInput>>;
   GraphEventRenameNode?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeDeleteFieldInput>>;
   GraphEventSplitNodes?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesDeleteFieldInput>>;
   GraphEventUnlinkNode?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+};
+
+export type PersonHistoryDisconnectInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
 };
 
 export type PersonHistoryGraphEventChangeNodeTypeConnectFieldInput = {
@@ -3456,9 +4317,26 @@ export type PersonHistoryGraphEventChangeNodeTypeDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventChangeNodeTypeDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventChangeNodeTypeFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventChangeNodeTypeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventChangeNodeTypeUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventChangeNodeTypeUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventChangeNodeTypeUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventCreateNodeConnectFieldInput = {
@@ -3481,34 +4359,70 @@ export type PersonHistoryGraphEventCreateNodeDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventCreateNodeDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventCreateNodeConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventCreateNodeFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeCreateFieldInput>>;
 };
 
-export type PersonHistoryGraphEventDeleteNodeConnectFieldInput = {
-  where?: InputMaybe<GraphEventDeleteNodeConnectWhere>;
+export type PersonHistoryGraphEventCreateNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventCreateNodeUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventCreateNodeConnectionWhere>;
 };
 
-export type PersonHistoryGraphEventDeleteNodeConnectionWhere = {
-  AND?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodeConnectionWhere>>;
-  NOT?: InputMaybe<PersonHistoryGraphEventDeleteNodeConnectionWhere>;
-  OR?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodeConnectionWhere>>;
-  node?: InputMaybe<GraphEventDeleteNodeWhere>;
+export type PersonHistoryGraphEventCreateNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventCreateNodeUpdateConnectionInput>;
 };
 
-export type PersonHistoryGraphEventDeleteNodeCreateFieldInput = {
-  node: GraphEventDeleteNodeCreateInput;
+export type PersonHistoryGraphEventDeleteNodesConnectFieldInput = {
+  connect?: InputMaybe<Array<GraphEventDeleteNodesConnectInput>>;
+  where?: InputMaybe<GraphEventDeleteNodesConnectWhere>;
 };
 
-export type PersonHistoryGraphEventDeleteNodeDeleteFieldInput = {
-  delete?: InputMaybe<GraphEventDeleteNodeDeleteInput>;
-  where?: InputMaybe<PersonHistoryGraphEventDeleteNodeConnectionWhere>;
+export type PersonHistoryGraphEventDeleteNodesConnectionWhere = {
+  AND?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesConnectionWhere>>;
+  NOT?: InputMaybe<PersonHistoryGraphEventDeleteNodesConnectionWhere>;
+  OR?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesConnectionWhere>>;
+  node?: InputMaybe<GraphEventDeleteNodesWhere>;
 };
 
-export type PersonHistoryGraphEventDeleteNodeFieldInput = {
-  connect?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodeConnectFieldInput>>;
-  create?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodeCreateFieldInput>>;
+export type PersonHistoryGraphEventDeleteNodesCreateFieldInput = {
+  node: GraphEventDeleteNodesCreateInput;
+};
+
+export type PersonHistoryGraphEventDeleteNodesDeleteFieldInput = {
+  delete?: InputMaybe<GraphEventDeleteNodesDeleteInput>;
+  where?: InputMaybe<PersonHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventDeleteNodesDisconnectFieldInput = {
+  disconnect?: InputMaybe<GraphEventDeleteNodesDisconnectInput>;
+  where?: InputMaybe<PersonHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventDeleteNodesFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventDeleteNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventDeleteNodesUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventDeleteNodesConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventDeleteNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventDeleteNodesUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventLinkNodeConnectFieldInput = {
@@ -3531,9 +4445,26 @@ export type PersonHistoryGraphEventLinkNodeDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventLinkNodeConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventLinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventLinkNodeFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventLinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventLinkNodeUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventLinkNodeConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventLinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventLinkNodeUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventMergeNodesConnectFieldInput = {
@@ -3555,9 +4486,26 @@ export type PersonHistoryGraphEventMergeNodesDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventMergeNodesConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventMergeNodesDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventMergeNodesFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventMergeNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventMergeNodesUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventMergeNodesConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventMergeNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventMergeNodesUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventRenameNodeConnectFieldInput = {
@@ -3580,9 +4528,26 @@ export type PersonHistoryGraphEventRenameNodeDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventRenameNodeConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventRenameNodeDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventRenameNodeFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventRenameNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventRenameNodeUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventRenameNodeConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventRenameNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventRenameNodeUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventSplitNodesConnectFieldInput = {
@@ -3604,9 +4569,26 @@ export type PersonHistoryGraphEventSplitNodesDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventSplitNodesConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventSplitNodesDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventSplitNodesFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventSplitNodesUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventSplitNodesUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventSplitNodesConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventSplitNodesUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventSplitNodesUpdateConnectionInput>;
 };
 
 export type PersonHistoryGraphEventUnlinkNodeConnectFieldInput = {
@@ -3629,15 +4611,43 @@ export type PersonHistoryGraphEventUnlinkNodeDeleteFieldInput = {
   where?: InputMaybe<PersonHistoryGraphEventUnlinkNodeConnectionWhere>;
 };
 
+export type PersonHistoryGraphEventUnlinkNodeDisconnectFieldInput = {
+  where?: InputMaybe<PersonHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
 export type PersonHistoryGraphEventUnlinkNodeFieldInput = {
   connect?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeConnectFieldInput>>;
   create?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+};
+
+export type PersonHistoryGraphEventUnlinkNodeUpdateConnectionInput = {
+  node?: InputMaybe<GraphEventUnlinkNodeUpdateInput>;
+  where?: InputMaybe<PersonHistoryGraphEventUnlinkNodeConnectionWhere>;
+};
+
+export type PersonHistoryGraphEventUnlinkNodeUpdateFieldInput = {
+  connect?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeConnectFieldInput>>;
+  create?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeCreateFieldInput>>;
+  delete?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeDeleteFieldInput>>;
+  disconnect?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeDisconnectFieldInput>>;
+  update?: InputMaybe<PersonHistoryGraphEventUnlinkNodeUpdateConnectionInput>;
 };
 
 export type PersonHistoryRelationship = {
   __typename?: 'PersonHistoryRelationship';
   cursor: Scalars['String']['output'];
   node: GraphEvent;
+};
+
+export type PersonHistoryUpdateInput = {
+  GraphEventChangeNodeType?: InputMaybe<Array<PersonHistoryGraphEventChangeNodeTypeUpdateFieldInput>>;
+  GraphEventCreateNode?: InputMaybe<Array<PersonHistoryGraphEventCreateNodeUpdateFieldInput>>;
+  GraphEventDeleteNodes?: InputMaybe<Array<PersonHistoryGraphEventDeleteNodesUpdateFieldInput>>;
+  GraphEventLinkNode?: InputMaybe<Array<PersonHistoryGraphEventLinkNodeUpdateFieldInput>>;
+  GraphEventMergeNodes?: InputMaybe<Array<PersonHistoryGraphEventMergeNodesUpdateFieldInput>>;
+  GraphEventRenameNode?: InputMaybe<Array<PersonHistoryGraphEventRenameNodeUpdateFieldInput>>;
+  GraphEventSplitNodes?: InputMaybe<Array<PersonHistoryGraphEventSplitNodesUpdateFieldInput>>;
+  GraphEventUnlinkNode?: InputMaybe<Array<PersonHistoryGraphEventUnlinkNodeUpdateFieldInput>>;
 };
 
 /** Fields to sort People by. The order in which sorts are applied is not guaranteed when specifying many fields in one PersonSort object. */
@@ -3651,6 +4661,16 @@ export type PersonSort = {
   name?: InputMaybe<SortDirection>;
   peopleCount?: InputMaybe<SortDirection>;
   verified?: InputMaybe<SortDirection>;
+};
+
+export type PersonUpdateInput = {
+  deleted?: InputMaybe<BooleanScalarMutations>;
+  history?: InputMaybe<PersonHistoryUpdateInput>;
+  id?: InputMaybe<IdScalarMutations>;
+  name?: InputMaybe<StringScalarMutations>;
+  otherNames?: InputMaybe<ListStringMutations>;
+  tags?: InputMaybe<ListStringMutations>;
+  verified?: InputMaybe<BooleanScalarMutations>;
 };
 
 export type PersonWhere = {

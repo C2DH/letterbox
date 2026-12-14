@@ -200,10 +200,13 @@ export const GraphEvent = graphql(`
         id
       }
     }
-    ... on GraphEventDeleteNode {
+    ... on GraphEventDeleteNodes {
       id
       date
       userId
+      nodes {
+        ...NodeItemFragment
+      }
     }
     ... on GraphEventMergeNodes {
       id

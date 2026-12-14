@@ -268,7 +268,7 @@ export enum FilterTypes {
   Number = 'number'
 }
 
-export type GraphEvent = GraphEventChangeNodeType | GraphEventCreateNode | GraphEventDeleteNode | GraphEventLinkNode | GraphEventMergeNodes | GraphEventRenameNode | GraphEventSplitNodes | GraphEventUnlinkNode;
+export type GraphEvent = GraphEventChangeNodeType | GraphEventCreateNode | GraphEventDeleteNodes | GraphEventLinkNode | GraphEventMergeNodes | GraphEventRenameNode | GraphEventSplitNodes | GraphEventUnlinkNode;
 
 export type GraphEventChangeNodeType = {
   __typename?: 'GraphEventChangeNodeType';
@@ -291,11 +291,11 @@ export type GraphEventCreateNode = {
   userId: Scalars['String']['output'];
 };
 
-export type GraphEventDeleteNode = {
-  __typename?: 'GraphEventDeleteNode';
+export type GraphEventDeleteNodes = {
+  __typename?: 'GraphEventDeleteNodes';
   date: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
-  node?: Maybe<NodeItem>;
+  nodes: Array<NodeItem>;
   userId: Scalars['String']['output'];
 };
 
@@ -747,7 +747,7 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
   GraphEvent:
     | ( Omit<GraphEventChangeNodeType, 'nextNode' | 'prevNode'> & { nextNode?: Maybe<_RefType['NodeItem']>, prevNode?: Maybe<_RefType['NodeItem']> } )
     | ( Omit<GraphEventCreateNode, 'message' | 'node'> & { message?: Maybe<_RefType['Message']>, node?: Maybe<_RefType['NodeItem']> } )
-    | ( Omit<GraphEventDeleteNode, 'node'> & { node?: Maybe<_RefType['NodeItem']> } )
+    | ( Omit<GraphEventDeleteNodes, 'nodes'> & { nodes: Array<_RefType['NodeItem']> } )
     | ( Omit<GraphEventLinkNode, 'message' | 'node'> & { message?: Maybe<_RefType['Message']>, node?: Maybe<_RefType['NodeItem']> } )
     | ( Omit<GraphEventMergeNodes, 'sourceNodes' | 'targetNode'> & { sourceNodes: Array<_RefType['NodeItem']>, targetNode?: Maybe<_RefType['NodeItem']> } )
     | ( Omit<GraphEventRenameNode, 'node'> & { node?: Maybe<_RefType['NodeItem']> } )
@@ -788,7 +788,7 @@ export type ResolversTypes = {
   GraphEvent: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['GraphEvent']>;
   GraphEventChangeNodeType: ResolverTypeWrapper<Omit<GraphEventChangeNodeType, 'nextNode' | 'prevNode'> & { nextNode?: Maybe<ResolversTypes['NodeItem']>, prevNode?: Maybe<ResolversTypes['NodeItem']> }>;
   GraphEventCreateNode: ResolverTypeWrapper<Omit<GraphEventCreateNode, 'message' | 'node'> & { message?: Maybe<ResolversTypes['Message']>, node?: Maybe<ResolversTypes['NodeItem']> }>;
-  GraphEventDeleteNode: ResolverTypeWrapper<Omit<GraphEventDeleteNode, 'node'> & { node?: Maybe<ResolversTypes['NodeItem']> }>;
+  GraphEventDeleteNodes: ResolverTypeWrapper<Omit<GraphEventDeleteNodes, 'nodes'> & { nodes: Array<ResolversTypes['NodeItem']> }>;
   GraphEventLinkNode: ResolverTypeWrapper<Omit<GraphEventLinkNode, 'message' | 'node'> & { message?: Maybe<ResolversTypes['Message']>, node?: Maybe<ResolversTypes['NodeItem']> }>;
   GraphEventMergeNodes: ResolverTypeWrapper<Omit<GraphEventMergeNodes, 'sourceNodes' | 'targetNode'> & { sourceNodes: Array<ResolversTypes['NodeItem']>, targetNode?: Maybe<ResolversTypes['NodeItem']> }>;
   GraphEventRenameNode: ResolverTypeWrapper<Omit<GraphEventRenameNode, 'node'> & { node?: Maybe<ResolversTypes['NodeItem']> }>;
@@ -838,7 +838,7 @@ export type ResolversParentTypes = {
   GraphEvent: ResolversUnionTypes<ResolversParentTypes>['GraphEvent'];
   GraphEventChangeNodeType: Omit<GraphEventChangeNodeType, 'nextNode' | 'prevNode'> & { nextNode?: Maybe<ResolversParentTypes['NodeItem']>, prevNode?: Maybe<ResolversParentTypes['NodeItem']> };
   GraphEventCreateNode: Omit<GraphEventCreateNode, 'message' | 'node'> & { message?: Maybe<ResolversParentTypes['Message']>, node?: Maybe<ResolversParentTypes['NodeItem']> };
-  GraphEventDeleteNode: Omit<GraphEventDeleteNode, 'node'> & { node?: Maybe<ResolversParentTypes['NodeItem']> };
+  GraphEventDeleteNodes: Omit<GraphEventDeleteNodes, 'nodes'> & { nodes: Array<ResolversParentTypes['NodeItem']> };
   GraphEventLinkNode: Omit<GraphEventLinkNode, 'message' | 'node'> & { message?: Maybe<ResolversParentTypes['Message']>, node?: Maybe<ResolversParentTypes['NodeItem']> };
   GraphEventMergeNodes: Omit<GraphEventMergeNodes, 'sourceNodes' | 'targetNode'> & { sourceNodes: Array<ResolversParentTypes['NodeItem']>, targetNode?: Maybe<ResolversParentTypes['NodeItem']> };
   GraphEventRenameNode: Omit<GraphEventRenameNode, 'node'> & { node?: Maybe<ResolversParentTypes['NodeItem']> };
@@ -963,7 +963,7 @@ export interface DurationScalarConfig extends GraphQLScalarTypeConfig<ResolversT
 }
 
 export type GraphEventResolvers<ContextType = any, ParentType extends ResolversParentTypes['GraphEvent'] = ResolversParentTypes['GraphEvent']> = {
-  __resolveType: TypeResolveFn<'GraphEventChangeNodeType' | 'GraphEventCreateNode' | 'GraphEventDeleteNode' | 'GraphEventLinkNode' | 'GraphEventMergeNodes' | 'GraphEventRenameNode' | 'GraphEventSplitNodes' | 'GraphEventUnlinkNode', ParentType, ContextType>;
+  __resolveType: TypeResolveFn<'GraphEventChangeNodeType' | 'GraphEventCreateNode' | 'GraphEventDeleteNodes' | 'GraphEventLinkNode' | 'GraphEventMergeNodes' | 'GraphEventRenameNode' | 'GraphEventSplitNodes' | 'GraphEventUnlinkNode', ParentType, ContextType>;
 };
 
 export type GraphEventChangeNodeTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['GraphEventChangeNodeType'] = ResolversParentTypes['GraphEventChangeNodeType']> = {
@@ -987,10 +987,10 @@ export type GraphEventCreateNodeResolvers<ContextType = any, ParentType extends 
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GraphEventDeleteNodeResolvers<ContextType = any, ParentType extends ResolversParentTypes['GraphEventDeleteNode'] = ResolversParentTypes['GraphEventDeleteNode']> = {
+export type GraphEventDeleteNodesResolvers<ContextType = any, ParentType extends ResolversParentTypes['GraphEventDeleteNodes'] = ResolversParentTypes['GraphEventDeleteNodes']> = {
   date?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  node?: Resolver<Maybe<ResolversTypes['NodeItem']>, ParentType, ContextType>;
+  nodes?: Resolver<Array<ResolversTypes['NodeItem']>, ParentType, ContextType>;
   userId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -1175,7 +1175,7 @@ export type Resolvers<ContextType = any> = {
   GraphEvent?: GraphEventResolvers<ContextType>;
   GraphEventChangeNodeType?: GraphEventChangeNodeTypeResolvers<ContextType>;
   GraphEventCreateNode?: GraphEventCreateNodeResolvers<ContextType>;
-  GraphEventDeleteNode?: GraphEventDeleteNodeResolvers<ContextType>;
+  GraphEventDeleteNodes?: GraphEventDeleteNodesResolvers<ContextType>;
   GraphEventLinkNode?: GraphEventLinkNodeResolvers<ContextType>;
   GraphEventMergeNodes?: GraphEventMergeNodesResolvers<ContextType>;
   GraphEventRenameNode?: GraphEventRenameNodeResolvers<ContextType>;

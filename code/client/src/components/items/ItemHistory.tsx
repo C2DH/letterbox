@@ -1,6 +1,7 @@
 import { useLazyQuery } from '@apollo/client/react';
 import { useAsyncMemo } from '@ouestware/hooks';
 import { Loader } from '@ouestware/loaders';
+import { Tooltip } from '@ouestware/tooltip';
 import { sortBy } from 'lodash';
 import type { FC } from 'react';
 import React from 'react';
@@ -12,6 +13,52 @@ import { ItemLink } from './ItemLink';
 import { ITEM_TYPE_LABELS } from '~/core/consts';
 import { getUsersList } from '~/core/graphql/queries/users';
 import { displayDate } from '~/utils/date';
+
+const MAX_LIST_ITEMS = 5;
+const ListOfItems: FC<{ nodes: NodeItem[] }> = ({ nodes }) => {
+  const nodesLength = nodes.length;
+  if (nodesLength < 1) return null;
+  if (nodesLength <= MAX_LIST_ITEMS)
+    return (
+      <>
+        {nodes.map((entry, index) => (
+          <React.Fragment key={entry.id}>
+            {index > 0 && (index === nodesLength - 1 ? ' & ' : ', ')}
+            <ItemLink item={entry} />
+          </React.Fragment>
+        ))}
+      </>
+    );
+  const firstElements = nodes.slice(0, MAX_LIST_ITEMS);
+  const others = nodes.slice(MAX_LIST_ITEMS, -1);
+  return (
+    <>
+      {firstElements.map((entry, index) => (
+        <React.Fragment key={entry.id}>
+          {index > 0 && ', '}
+          <ItemLink item={entry} />
+        </React.Fragment>
+      ))}
+      {' & '}
+      <Tooltip
+        className={'p-2 bg-dark'}
+        rootClassName="small d-inline-block"
+        attachment={['top', 'right']}
+        targetAttachment={['bottom', 'right']}
+      >
+        <span>{others.length} others elements</span>
+        <>
+          {others.map((entry, index) => (
+            <React.Fragment key={entry.id}>
+              {index > 0 && ', '}
+              <ItemLink item={entry} className="text-white" />
+            </React.Fragment>
+          ))}
+        </>
+      </Tooltip>
+    </>
+  );
+};
 
 const LogEntry: FC<{ entry: NodeItem['history'][0]; usersById?: Record<string, User> }> = ({ entry, usersById }) => {
   const user = usersById?.[entry.userId];
@@ -51,11 +98,12 @@ const LogEntry: FC<{ entry: NodeItem['history'][0]; usersById?: Record<string, U
           Created
         </span>
       );
-    case 'GraphEventDeleteNode':
+    case 'GraphEventDeleteNodes':
       return (
         <span>
           {dateWithUser}
           <EditionIcons.delete /> Deleted
+          <ListOfItems nodes={entry.nodes} />
         </span>
       );
     case 'GraphEventLinkNode':
@@ -70,13 +118,7 @@ const LogEntry: FC<{ entry: NodeItem['history'][0]; usersById?: Record<string, U
         <span>
           {dateWithUser}
           <EditionIcons.split />
-          Splitted <ItemLink item={entry.sourceNode!} /> into{' '}
-          {entry.targetNodes.map((entry, index) => (
-            <React.Fragment key={entry.id}>
-              {index > 0 && ', '}
-              <ItemLink item={entry} />
-            </React.Fragment>
-          ))}{' '}
+          Splitted <ItemLink item={entry.sourceNode!} /> into <ListOfItems nodes={entry.targetNodes} />
         </span>
       );
     case 'GraphEventUnlinkNode':
@@ -97,14 +139,8 @@ const LogEntry: FC<{ entry: NodeItem['history'][0]; usersById?: Record<string, U
       return (
         <span>
           {dateWithUser}
-          <EditionIcons.merge /> Merged{' '}
-          {entry.sourceNodes.map((entry, index) => (
-            <React.Fragment key={entry.id}>
-              {index > 0 && ', '}
-              <ItemLink item={entry} />
-            </React.Fragment>
-          ))}{' '}
-          into <ItemLink item={entry.targetNode!} />
+          <EditionIcons.merge /> Merged <ListOfItems nodes={entry.sourceNodes} /> into{' '}
+          <ItemLink item={entry.targetNode!} />
         </span>
       );
   }
