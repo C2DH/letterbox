@@ -140,7 +140,7 @@ describe('Dataset edition', () => {
 
       // Do the delete
       // ~~~~~~~~~~~~~~~~~~~~~~
-      await edition.deleteNode(user.id, 'company', message.raw_company.id);
+      await edition.deleteNodes(user.id, [{ type: 'company', id: message.raw_company.id }]);
 
       // Checks
       // ~~~~~~~~~~~~~~~~~~~~~~
@@ -158,11 +158,11 @@ describe('Dataset edition', () => {
     test('Should fail on "Message" node', async () => {
       const messages = await initTestWithRandomDataset(1);
       const message = messages[0];
-      await expect(edition.deleteNode(user.id, 'message', message.id)).rejects.toThrowError();
+      await expect(edition.deleteNodes(user.id, [{ type: 'message', id: message.id }])).rejects.toThrowError();
     });
 
     test('Should fail with not found node', async () => {
-      await expect(edition.deleteNode(user.id, 'company', `${Date.now()}`)).rejects.toThrowError();
+      await expect(edition.deleteNodes(user.id, [{ type: 'company', id: `${Date.now()}` }])).rejects.toThrowError();
     });
   });
 
